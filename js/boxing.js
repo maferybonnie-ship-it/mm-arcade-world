@@ -1033,23 +1033,38 @@ if (game.mode === "champion") {
   ];
 
   function updateChampionDisplay() {
-    const wins = boxingSave.championWins || 0;
+  const wins = Math.min(20, boxingSave.championWins || 0);
 
-    const progress = document.getElementById("championProgress");
-    if (progress) progress.textContent = wins + "/20";
+  const progress = document.getElementById("championProgress");
+  const progressBar = document.getElementById("championProgressBar");
+  const startButton = document.getElementById("startChampionButton");
 
-    const startButton = document.getElementById("startChampionButton");
-    if (startButton) {
-      startButton.textContent = wins >= 20
-        ? "CHAMPION COMPLETADO ✓"
-        : "COMENZAR COMBATE " + (wins + 1);
-    }
-
-    document.querySelectorAll("[data-champion-boss]").forEach(card => {
-      const bossWins = Number(card.dataset.championBoss);
-      card.classList.toggle("boss-unlocked", wins >= bossWins);
-    });
+  if (progress) {
+    progress.textContent = wins + "/20";
   }
+
+  if (progressBar) {
+    progressBar.style.width = (wins / 20 * 100) + "%";
+  }
+
+  if (startButton) {
+    startButton.textContent = wins >= 20
+      ? "CHAMPION COMPLETADO ✓"
+      : "COMENZAR COMBATE " + (wins + 1);
+
+    startButton.disabled = wins >= 20;
+  }
+
+  document.querySelectorAll("[data-champion-boss]").forEach(card => {
+    const bossWins = Number(card.dataset.championBoss);
+
+    card.classList.toggle("boss-unlocked", wins >= bossWins);
+    card.classList.toggle(
+      "boss-available",
+      wins === bossWins - 1
+    );
+  });
+}
 
   function startChampionFight() {
     const wins = boxingSave.championWins || 0;
