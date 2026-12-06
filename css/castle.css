@@ -1,0 +1,201 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #10091f;
+  color: white;
+  font-family: "Trebuchet MS", sans-serif;
+  padding: 25px;
+}
+
+.castle-game {
+  max-width: 1100px;
+  margin: auto;
+  text-align: center;
+}
+
+.castle-header {
+  margin-bottom: 25px;
+}
+
+.castle-header h1 {
+  color: #ff83df;
+  font-size: clamp(25px, 5vw, 48px);
+  text-shadow: 0 0 15px #ff38ce;
+  letter-spacing: 3px;
+}
+
+.castle-header p {
+  color: #bca4ff;
+  letter-spacing: 6px;
+  margin-top: 8px;
+}
+
+.back-button {
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+  border: 1px solid #a66bff;
+  border-radius: 10px;
+  padding: 10px 18px;
+  margin-bottom: 20px;
+}
+
+.castle-intro {
+  background: linear-gradient(135deg, #32134f, #741d70);
+  border: 2px solid #ff83df;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 0 25px #c42bba55;
+}
+
+.castle-logo {
+  font-size: 65px;
+}
+
+.castle-intro h2 {
+  color: #ffb4ed;
+  margin: 12px;
+}
+
+.castle-intro p {
+  color: #e7d7ff;
+  margin-bottom: 20px;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #ff45c8, #853bff);
+  box-shadow: 0 0 15px #d52cff66;
+  transition: transform .2s, filter .2s;
+}
+
+button:hover {
+  transform: scale(1.06);
+  filter: brightness(1.2);
+}
+
+.castle-hud {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 15px;
+  background: #211438;
+  border: 1px solid #9e65ed;
+  border-radius: 14px;
+  font-weight: bold;
+}
+
+.castle-arena {
+  position: relative;
+  height: 390px;
+  overflow: hidden;
+  border: 3px solid #a86aff;
+  border-radius: 18px;
+  background: linear-gradient(#281b58, #a54c9d 72%, #38234b);
+  box-shadow: 0 0 25px #a23cff55;
+}
+
+.castle-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.castle-cloud {
+  position: absolute;
+  font-size: 42px;
+  opacity: .7;
+}
+
+.cloud-one {
+  top: 35px;
+  left: 15%;
+}
+
+.cloud-two {
+  top: 75px;
+  right: 18%;
+}
+
+.castle-background {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 35px 35px;
+}
+
+.castle-building {
+  font-size: 100px;
+  filter: drop-shadow(0 0 12px #ffb6ee);
+  z-index: 2;
+}
+
+.castle-enemies {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  font-size: 48px;
+  z-index: 2;
+}
+
+.castle-ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 35px;
+  background: linear-gradient(#8e477d, #321b43);
+  border-top: 3px solid #e78bdc;
+}
+
+.castle-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.castle-message {
+  padding: 15px;
+  border-radius: 12px;
+  color: #ffb6ed;
+  background: #211438;
+  border: 1px solid #a86aff;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .castle-arena {
+    height: 300px;
+  }
+
+  .castle-building {
+    font-size: 70px;
+  }
+
+  .castle-enemies {
+    font-size: 35px;
+  }
+
+  .castle-controls button {
+    flex: 1;
+    padding: 12px 8px;
+  }
+}
