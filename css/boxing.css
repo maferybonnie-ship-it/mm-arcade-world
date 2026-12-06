@@ -1157,3 +1157,41 @@
     padding: 22px 14px;
   }
 }
+/* CHAMPION - BOSS UNLOCK EFFECTS */
+
+.champion-bosses > div {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+  transition: opacity 0.3s, filter 0.3s, transform 0.3s, border-color 0.3s;
+}
+
+.champion-bosses > div.boss-unlocked {
+  opacity: 1;
+  filter: none;
+  border-color: #ffcf68;
+  background: linear-gradient(145deg, #55345f, #291638);
+  box-shadow: 0 0 16px rgba(255, 207, 104, 0.25);
+}
+
+.champion-bosses > div.boss-available {
+  opacity: 1;
+  filter: none;
+  border-color: #ff78c9;
+  box-shadow: 0 0 18px rgba(255, 120, 201, 0.3);
+  animation: bossAvailable 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes bossAvailable {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
+}
+
+.champion-start-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  filter: grayscale(0.3);
+}
