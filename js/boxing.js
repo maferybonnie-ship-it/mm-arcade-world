@@ -56,12 +56,58 @@ document.addEventListener("DOMContentLoaded", () => {
     matchFinished: false
   };
 
+  
   const enemies = [
-    { name: "SHADOW", color: "#8d72ff", health: 100, speed: 2.1, power: 9 },
-    { name: "BLAZE", color: "#ff765d", health: 115, speed: 2.6, power: 11 },
-    { name: "TITAN", color: "#67c8ff", health: 150, speed: 1.5, power: 15 },
-    { name: "NOVA", color: "#ff78c9", health: 125, speed: 2.8, power: 12 }
+    {
+      name: "SHADOW",
+      color: "#8d72ff",
+      health: 100,
+      speed: 2.1,
+      power: 9,
+      defense: 1
+    },
+    {
+      name: "BLAZE",
+      color: "#ff765d",
+      health: 115,
+      speed: 2.6,
+      power: 11,
+      defense: 1.08
+    },
+    {
+      name: "TITAN",
+      color: "#67c8ff",
+      health: 150,
+      speed: 2.3,
+      power: 15,
+      defense: 1.15
+    },
+    {
+      name: "NOVA",
+      color: "#ff78c9",
+      health: 165,
+      speed: 2.8,
+      power: 17,
+      defense: 1.2
+    },
+    {
+      name: "PHANTOM",
+      color: "#b66bff",
+      health: 185,
+      speed: 3,
+      power: 19,
+      defense: 1.25
+    },
+    {
+      name: "ROYAL BEAST",
+      color: "#ffd166",
+      health: 220,
+      speed: 3.1,
+      power: 22,
+      defense: 1.3
+    }
   ];
+
 
   // ========================================
   // CREAR LUCHADORES
