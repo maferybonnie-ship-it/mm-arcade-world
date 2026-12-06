@@ -30,6 +30,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const resultTitle = document.getElementById("fightResultTitle");
   const resultMessage = document.getElementById("fightResultMessage");
+   
+  // ========================================
+// EFECTO CINEMATOGRÁFICO K.O.
+// ========================================
+
+const fightStage = document.querySelector(".fight-stage");
+
+const koOverlay = document.createElement("div");
+koOverlay.className = "ko-overlay";
+koOverlay.hidden = true;
+
+koOverlay.innerHTML = `
+  <div class="ko-burst"></div>
+  <p class="ko-caption"></p>
+  <h2 class="ko-title">K.O.</h2>
+  <p class="ko-subtitle"></p>
+`;
+
+fightStage.appendChild(koOverlay);
 
   const enemyNameElement = document.getElementById("enemyName");
   const modeLabel = document.getElementById("fightModeLabel");
@@ -236,6 +255,9 @@ const selectedEnemy = availableEnemies[enemyIndex];
     menu.hidden = true;
     fight.hidden = false;
     resultPanel.hidden = true;
+    koOverlay.hidden = true;
+    koOverlay.classList.remove("ko-show", "ko-win", "ko-lose");
+    fightStage.classList.remove("ko-shake");
 
     enemyNameElement.textContent = selectedEnemy.name;
     modeLabel.textContent = mode === "survival"
@@ -516,7 +538,7 @@ if (Math.random() < blockChance) {
     if (enemy.health <= 0) {
       enemy.health = 0;
       updateHUD();
-      finishFight(true);
+      finishFight(true, true);
     }
   }
 }
@@ -558,7 +580,7 @@ if (Math.random() < blockChance) {
       if (player.health <= 0) {
         player.health = 0;
         updateHUD();
-        finishFight(false);
+        finishFight(false, true);
       }
     }
   }
@@ -960,64 +982,95 @@ if (Math.random() < blockChance) {
   // TERMINAR COMBATE
   // ========================================
 
-  function finishFight(playerWon) {
-    if (game.matchFinished) return;
+  function finishFight(playerWon, isKnockout = false) {
+  if (game.matchFinished) return;
 
-    game.matchFinished = true;
-    game.active = false;
-    game.running = false;
+  game.matchFinished = true;
+  game.active = false;
+  game.running = false;
 
-    clearInterval(game.timerInterval);
+  clearInterval(game.timerInterval);
+  cancelAnimationFrame(game.animationFrame);
 
-    cancelAnimationFrame(game.animationFrame);
+  resultPanel.hidden = true;
 
-    resultPanel.hidden = false;
+  if (isKnockout) {
+    koOverlay.querySelector(".ko-caption").textContent =
+      playerWon ? "¡VICTORIA!" : "¡DERROTA!";
 
-    if (playerWon) {
-      resultTitle.textContent = "🏆 VICTORIA";
-      resultMessage.textContent =
-  "¡Increíble combate! Has conquistado la arena.";
+    koOverlay.querySelector(".ko-subtitle").textContent =
+      playerWon
+        ? "MAFER DOMINA EL RING"
+        : "EL RIVAL GANA EL COMBATE";
 
-if (game.mode === "champion") {
-  const nextWin = (boxingSave.championWins || 0) + 1;
+    koOverlay.hidden = false;
 
-  const defeatedBoss = championBosses.find(
-    boss => boss.wins === nextWin
-  );
+    koOverlay.classList.add(
+      "ko-show",
+      playerWon ? "ko-win" : "ko-lose"
+    );
 
-  if (defeatedBoss) {
-    resultTitle.textContent = "👑 JEFE DERROTADO";
+    fightStage.classList.remove("ko-shake");
+    void fightStage.offsetWidth;
+    fightStage.classList.add("ko-shake");
 
-    resultMessage.textContent = nextWin === 20
-      ? "¡DERROTASTE AL ROYAL CHAMPION! ¡ERES LA REINA DEL BOXEO!"
-      : "¡Has derrotado a " + defeatedBoss.name + "! El campeonato continúa.";
+    setTimeout(() => {
+      resultPanel.hidden = false;
+    }, 2100);
+
   } else {
+    resultPanel.hidden = false;
+  }
+
+  if (playerWon) {
+    resultTitle.textContent = "🏆 VICTORIA";
+
     resultMessage.textContent =
-      "¡Victoria! Sigue avanzando hacia el próximo jefe.";
-  }
-}
+      "¡Increíble combate! Has conquistado la arena.";
 
-      saveReward();
-       if (game.mode === "survival") {
-  game.survivalWave++;
-}
+    if (game.mode === "champion") {
+      const nextWin = (boxingSave.championWins || 0) + 1;
 
-if (game.mode === "champion") {
-  boxingSave.championWins = Math.min(
-    20,
-    (boxingSave.championWins || 0) + 1
-  );
+      const defeatedBoss = championBosses.find(
+        boss => boss.wins === nextWin
+      );
 
-  saveBoxingData();
-  updateChampionDisplay();
-}
-       
-    } else {
-      resultTitle.textContent = "💜 FIN DEL COMBATE";
-      resultMessage.textContent =
-        "¡No te rindas! Entrena y vuelve a intentarlo.";
+      if (defeatedBoss) {
+        resultTitle.textContent = "👑 JEFE DERROTADO";
+
+        resultMessage.textContent = nextWin === 20
+          ? "¡DERROTASTE AL ROYAL CHAMPION! ¡ERES LA REINA DEL BOXEO!"
+          : "¡Has derrotado a " + defeatedBoss.name +
+            "! El campeonato continúa.";
+      } else {
+        resultMessage.textContent =
+          "¡Victoria! Sigue avanzando hacia el próximo jefe.";
+      }
     }
+
+    saveReward();
+
+    if (game.mode === "survival") {
+      game.survivalWave++;
+    }
+
+    if (game.mode === "champion") {
+      boxingSave.championWins = Math.min(
+        20,
+        (boxingSave.championWins || 0) + 1
+      );
+
+      saveBoxingData();
+      updateChampionDisplay();
+    }
+
+  } else {
+    resultTitle.textContent = "💜 FIN DEL COMBATE";
+
+    resultMessage.textContent =
+      "¡No te rindas! Entrena y vuelve a intentarlo.";
   }
+}
 
   // ========================================
   // RECOMPENSAS
