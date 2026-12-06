@@ -437,8 +437,12 @@ function updateEnemy(delta) {
     1,
     Math.round(2 / player.defense)
   );
+} else {
+  player.health -= Math.max(
+    1,
+    Math.round((enemy.power || 9) / player.defense)
+  );
 }
-
       player.hitFlash = 180;
 
       updateHUD();
