@@ -6,10 +6,10 @@
 
 body {
   min-height: 100vh;
+  padding: 24px;
   background: #10091f;
   color: white;
   font-family: "Trebuchet MS", sans-serif;
-  padding: 25px;
 }
 
 .castle-game {
@@ -19,12 +19,12 @@ body {
 }
 
 .castle-header {
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 }
 
 .castle-header h1 {
   color: #ff83df;
-  font-size: clamp(25px, 5vw, 48px);
+  font-size: clamp(25px, 5vw, 46px);
   text-shadow: 0 0 15px #ff38ce;
   letter-spacing: 3px;
 }
@@ -45,43 +45,38 @@ body {
   margin-bottom: 20px;
 }
 
+button {
+  cursor: pointer;
+  border: 2px solid #ff9ce9;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: white;
+  font-weight: bold;
+  background: linear-gradient(135deg, #ff45c8, #853bff);
+  box-shadow: 0 0 12px #d52cff66;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.2);
+}
+
 .castle-intro {
   background: linear-gradient(135deg, #32134f, #741d70);
   border: 2px solid #ff83df;
-  border-radius: 20px;
-  padding: 25px;
-  box-shadow: 0 0 25px #c42bba55;
-}
-
-.castle-logo {
-  font-size: 65px;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
 }
 
 .castle-intro h2 {
   color: #ffb4ed;
-  margin: 12px;
+  margin-bottom: 10px;
 }
 
 .castle-intro p {
-  color: #e7d7ff;
-  margin-bottom: 20px;
-}
-
-button {
-  cursor: pointer;
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 22px;
-  font-weight: bold;
-  color: white;
-  background: linear-gradient(135deg, #ff45c8, #853bff);
-  box-shadow: 0 0 15px #d52cff66;
-  transition: transform .2s, filter .2s;
-}
-
-button:hover {
-  transform: scale(1.06);
-  filter: brightness(1.2);
+  margin-bottom: 15px;
 }
 
 .castle-hud {
@@ -89,22 +84,23 @@ button:hover {
   justify-content: space-around;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 20px 0;
+  margin: 15px 0;
   padding: 15px;
   background: #211438;
   border: 1px solid #9e65ed;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: bold;
 }
 
 .castle-arena {
   position: relative;
-  height: 390px;
+  height: 420px;
   overflow: hidden;
   border: 3px solid #a86aff;
-  border-radius: 18px;
-  background: linear-gradient(#281b58, #a54c9d 72%, #38234b);
+  border-radius: 15px;
+  background: linear-gradient(#24205c 0%, #76539c 68%, #bf779b 100%);
   box-shadow: 0 0 25px #a23cff55;
+  image-rendering: pixelated;
 }
 
 .castle-sky {
@@ -114,57 +110,330 @@ button:hover {
 
 .castle-cloud {
   position: absolute;
-  font-size: 42px;
-  opacity: .7;
+  color: white;
+  font-size: 45px;
+  opacity: .55;
 }
 
 .cloud-one {
   top: 35px;
-  left: 15%;
+  left: 20%;
 }
 
 .cloud-two {
-  top: 75px;
-  right: 18%;
+  top: 80px;
+  right: 20%;
 }
 
-.castle-background {
+.pixel-castle {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 0 35px 35px;
+  z-index: 3;
+  bottom: 43px;
+  left: 35px;
+  width: 190px;
+  height: 190px;
+  filter: drop-shadow(5px 5px 0 #211331);
 }
 
-.castle-building {
-  font-size: 100px;
-  filter: drop-shadow(0 0 12px #ffb6ee);
-  z-index: 2;
+.castle-wall {
+  position: absolute;
+  bottom: 0;
+  left: 30px;
+  width: 130px;
+  height: 110px;
+  background: repeating-linear-gradient(
+    0deg,
+    #a66bca 0px,
+    #a66bca 22px,
+    #74449e 22px,
+    #74449e 27px
+  );
+  border: 5px solid #4d326e;
 }
 
-.castle-enemies {
-  display: flex;
-  align-items: flex-end;
-  gap: 15px;
-  font-size: 48px;
-  z-index: 2;
+.castle-tower {
+  position: absolute;
+  bottom: 85px;
+  width: 55px;
+  height: 100px;
+  background: repeating-linear-gradient(
+    0deg,
+    #d29ae9 0px,
+    #d29ae9 18px,
+    #925db8 18px,
+    #925db8 23px
+  );
+  border: 5px solid #4d326e;
+}
+
+.tower-left {
+  left: 10px;
+}
+
+.tower-right {
+  right: 10px;
+}
+
+.castle-tower::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: -5px;
+  width: 55px;
+  height: 24px;
+  background: #ff83df;
+  border: 5px solid #4d326e;
+}
+
+.castle-door {
+  position: absolute;
+  bottom: 0;
+  left: 78px;
+  width: 38px;
+  height: 65px;
+  background: #362047;
+  border: 5px solid #f6a5ed;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+
+.castle-window {
+  position: absolute;
+  bottom: 70px;
+  width: 16px;
+  height: 22px;
+  background: #fff18b;
+  border: 3px solid #4d326e;
+}
+
+.window-left {
+  left: 43px;
+}
+
+.window-right {
+  right: 43px;
 }
 
 .castle-ground {
   position: absolute;
   bottom: 0;
+  height: 48px;
   width: 100%;
-  height: 35px;
-  background: linear-gradient(#8e477d, #321b43);
-  border-top: 3px solid #e78bdc;
+  background: repeating-linear-gradient(
+    90deg,
+    #54834b 0px,
+    #54834b 35px,
+    #426c3c 35px,
+    #426c3c 70px
+  );
+  border-top: 5px solid #9fc66b;
+}
+
+.ground-line {
+  position: absolute;
+  top: 10px;
+  width: 100%;
+  height: 5px;
+  background: #c0d879;
+  opacity: .5;
+}
+
+#castleEnemies,
+#castleProjectiles,
+#castleDefenses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#castleEnemies {
+  z-index: 5;
+}
+
+#castleProjectiles {
+  z-index: 8;
+}
+
+#castleDefenses {
+  z-index: 6;
+}
+
+.castle-monster {
+  position: absolute;
+  bottom: 45px;
+  left: 0;
+  width: 64px;
+  height: 75px;
+  image-rendering: pixelated;
+  transition: left .2s linear;
+}
+
+.monster-body {
+  position: absolute;
+  bottom: 0;
+  left: 9px;
+  width: 46px;
+  height: 49px;
+  background: #62d65b;
+  border: 5px solid #245c42;
+  box-shadow: inset -7px -5px #31984d;
+}
+
+.monster-body::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 5px;
+  width: 7px;
+  height: 9px;
+  background: white;
+  box-shadow: 20px 0 white;
+}
+
+.monster-body::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 7px;
+  width: 4px;
+  height: 5px;
+  background: #19152b;
+  box-shadow: 20px 0 #19152b;
+}
+
+.monster-horn {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 12px;
+  height: 18px;
+  background: #d9ff91;
+  box-shadow: 24px 0 #d9ff91;
+}
+
+.monster-health {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 64px;
+  height: 7px;
+  background: #351b39;
+  border: 1px solid white;
+}
+
+.monster-health-fill {
+  height: 100%;
+  width: 100%;
+  background: #69f16d;
+  transition: width .2s;
+}
+
+.monster-walk {
+  animation: monsterWalk .35s steps(2) infinite;
+}
+
+@keyframes monsterWalk {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
+.castle-defense {
+  position: absolute;
+  bottom: 43px;
+  width: 50px;
+  height: 55px;
+  font-size: 38px;
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 #281637);
+  pointer-events: auto;
+}
+
+.castle-projectile {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: #fff18b;
+  border: 3px solid #ff8d3d;
+  box-shadow: 0 0 12px #ffe86d;
+  image-rendering: pixelated;
+}
+
+.castle-hit {
+  animation: hitFlash .15s steps(2) 2;
+}
+
+@keyframes hitFlash {
+  50% { opacity: .2; }
+}
+
+.enemy-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  color: #ffb4ed;
+  font-weight: bold;
+}
+
+.enemy-health-bar {
+  width: 180px;
+  height: 15px;
+  background: #321b43;
+  border: 2px solid #b77aff;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#enemyHealthFill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #58e75f, #c8ff6a);
+  transition: width .2s;
+}
+
+.castle-shop {
+  margin-top: 20px;
+  padding: 18px;
+  background: #211438;
+  border: 1px solid #9e65ed;
+  border-radius: 14px;
+}
+
+.castle-shop h2 {
+  color: #ff9ce9;
+  margin-bottom: 10px;
+}
+
+.castle-shop p {
+  color: #d9c7ed;
+  margin-bottom: 15px;
+}
+
+.defense-options {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.defense-option {
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.defense-option small {
+  color: #ffe4fa;
 }
 
 .castle-controls {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 12px;
   margin: 20px 0;
 }
 
@@ -179,23 +448,22 @@ button:hover {
 
 @media (max-width: 600px) {
   body {
-    padding: 12px;
+    padding: 10px;
   }
 
   .castle-arena {
-    height: 300px;
+    height: 340px;
   }
 
-  .castle-building {
-    font-size: 70px;
+  .pixel-castle {
+    transform: scale(.75);
+    transform-origin: bottom left;
+    left: 10px;
   }
 
-  .castle-enemies {
-    font-size: 35px;
-  }
-
-  .castle-controls button {
-    flex: 1;
-    padding: 12px 8px;
+  .defense-options button {
+    min-width: 95px;
+    padding: 10px 6px;
+    font-size: 12px;
   }
 }
