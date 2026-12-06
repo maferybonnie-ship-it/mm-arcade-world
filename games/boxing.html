@@ -123,8 +123,165 @@
     <p>Conquista el campeonato</p>
   </button>
 
+    </section>
+<!-- ==============================
+     TRAIN - CENTRO DE ENTRENAMIENTO
+============================== -->
+
+<section id="boxingTrainPanel" class="boxing-submenu" hidden>
+
+  <button class="boxing-back" id="backFromTrain">
+    ← VOLVER
+  </button>
+
+  <div class="section-heading">
+    <span>💪 TRAINING CENTER</span>
+    <p>Entrena para convertirte en una leyenda</p>
+  </div>
+
+  <div class="training-profile">
+    <div class="training-avatar">🥊</div>
+    <h2>MAFER</h2>
+    <p>BOXING TRAINING PROGRAM</p>
+  </div>
+
+  <div class="training-stats">
+
+    <div class="training-stat">
+      <span>❤️</span>
+      <strong>RESISTENCIA</strong>
+      <p id="trainingHealth">100</p>
+      <button data-training="health">MEJORAR</button>
+    </div>
+
+    <div class="training-stat">
+      <span>⚡</span>
+      <strong>VELOCIDAD</strong>
+      <p id="trainingSpeed">100</p>
+      <button data-training="speed">MEJORAR</button>
+    </div>
+
+    <div class="training-stat">
+      <span>👊</span>
+      <strong>FUERZA</strong>
+      <p id="trainingPower">100</p>
+      <button data-training="power">MEJORAR</button>
+    </div>
+
+    <div class="training-stat">
+      <span>🛡️</span>
+      <strong>DEFENSA</strong>
+      <p id="trainingDefense">100</p>
+      <button data-training="defense">MEJORAR</button>
+    </div>
+
+  </div>
+
+  <p class="training-note">
+    Entrena tus habilidades y prepara tu próxima victoria.
+  </p>
+
 </section>
 
+
+<!-- ==============================
+     UNLOCK - TIENDA Y RECOMPENSAS
+============================== -->
+
+<section id="boxingUnlockPanel" class="boxing-submenu" hidden>
+
+  <button class="boxing-back" id="backFromUnlock">
+    ← VOLVER
+  </button>
+
+  <div class="section-heading">
+    <span>💎 UNLOCK COLLECTION</span>
+    <p>Consigue equipo y habilidades especiales</p>
+  </div>
+
+  <div class="unlock-wallet">
+    💰 MONEDAS: <strong id="boxingCoins">0</strong>
+  </div>
+
+  <div class="unlock-grid">
+
+    <div class="unlock-item">
+      <span>🥊</span>
+      <strong>GOLDEN GLOVES</strong>
+      <p>Guantes de campeona</p>
+      <button data-unlock="goldenGloves">DESBLOQUEAR</button>
+    </div>
+
+    <div class="unlock-item">
+      <span>🔥</span>
+      <strong>FIRE PUNCH</strong>
+      <p>Golpe especial de fuego</p>
+      <button data-unlock="firePunch">DESBLOQUEAR</button>
+    </div>
+
+    <div class="unlock-item">
+      <span>⚡</span>
+      <strong>LIGHTNING SPEED</strong>
+      <p>Velocidad mejorada</p>
+      <button data-unlock="lightningSpeed">DESBLOQUEAR</button>
+    </div>
+
+    <div class="unlock-item">
+      <span>👑</span>
+      <strong>ROYAL OUTFIT</strong>
+      <p>Traje de campeona</p>
+      <button data-unlock="royalOutfit">DESBLOQUEAR</button>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ==============================
+     CHAMPION - CAMPEONATO
+============================== -->
+
+<section id="boxingChampionPanel" class="boxing-submenu" hidden>
+
+  <button class="boxing-back" id="backFromChampion">
+    ← VOLVER
+  </button>
+
+  <div class="section-heading">
+    <span>👑 CHAMPION'S ROAD</span>
+    <p>El camino hacia el título mundial</p>
+  </div>
+
+  <div class="champion-trophy">🏆</div>
+
+  <h2 class="champion-title">WORLD BOXING CHAMPIONSHIP</h2>
+
+  <p class="champion-description">
+    Supera 20 combates, derrota a los grandes rivales
+    y conviértete en la campeona definitiva.
+  </p>
+
+  <div class="champion-progress">
+    <span>PROGRESO DEL CAMPEONATO</span>
+    <strong id="championProgress">0 / 20</strong>
+    <div class="champion-progress-track">
+      <div id="championProgressBar"></div>
+    </div>
+  </div>
+
+  <div class="champion-bosses">
+    <div>🥊<span>COMBATE 5</span><strong>MINI BOSS</strong></div>
+    <div>🔥<span>COMBATE 10</span><strong>ELITE BOSS</strong></div>
+    <div>💀<span>COMBATE 15</span><strong>LEGEND BOSS</strong></div>
+    <div>👑<span>COMBATE 20</span><strong>FINAL BOSS</strong></div>
+  </div>
+
+  <button id="startChampionButton" class="champion-start-button">
+    ENTER CHAMPIONSHIP →
+  </button>
+
+</section>
     </section>
 
     <!-- PANTALLA DE COMBATE -->
