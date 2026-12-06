@@ -586,88 +586,276 @@ if (Math.random() < blockChance) {
   // ========================================
 
   function drawFighter(fighter) {
-    const x = Math.round(fighter.x);
-    const y = fighter.y;
+  const x = Math.round(fighter.x);
+  const y = fighter.y;
+  const facing = fighter.facing;
 
-    const facing = fighter.facing;
+  ctx.save();
+  ctx.translate(x, y);
 
-    ctx.save();
-    ctx.translate(x, y);
+  if (facing === -1) ctx.scale(-1, 1);
 
-    if (facing === -1) {
-      ctx.scale(-1, 1);
+  const flash = fighter.hitFlash > 0;
+  const skin = flash ? "#ffffff" : "#f4bd9a";
+  const outfit = flash ? "#ffffff" : fighter.color;
+
+  const bossDesigns = {
+    "SHADOW KING": {
+      main: "#542c9e",
+      dark: "#21143e",
+      light: "#a98aff",
+      detail: "#e1d5ff",
+      type: "shadow"
+    },
+    "BLAZE QUEEN": {
+      main: "#d83d38",
+      dark: "#70202d",
+      light: "#ff9b36",
+      detail: "#ffe08a",
+      type: "fire"
+    },
+    "NOVA EMPRESS": {
+      main: "#d94cae",
+      dark: "#702b83",
+      light: "#ff9cdb",
+      detail: "#e6d8ff",
+      type: "nova"
+    },
+    "ROYAL CHAMPION": {
+      main: "#d49a24",
+      dark: "#76501b",
+      light: "#ffe17b",
+      detail: "#fff2c2",
+      type: "royal"
     }
+  };
 
-    const flash = fighter.hitFlash > 0;
+  const boss = !fighter.isPlayer
+    ? bossDesigns[fighter.name]
+    : null;
 
-    const skin = flash ? "#ffffff" : "#f4bd9a";
-    const outfit = flash ? "#ffffff" : fighter.color;
+  // JEFES ESPECIALES
+  if (boss) {
+    const main = flash ? "#ffffff" : boss.main;
+    const dark = flash ? "#ffffff" : boss.dark;
+    const light = flash ? "#ffffff" : boss.light;
+    const detail = flash ? "#ffffff" : boss.detail;
 
-    // SOMBRA
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(-30, 10, 60, 8);
+    // AURA
+    ctx.fillStyle = boss.light + "33";
+    ctx.fillRect(-35, -158, 70, 155);
+
+    // CAPA
+    ctx.fillStyle = dark;
+    ctx.fillRect(-29, -111, 12, 70);
+    ctx.fillRect(17, -111, 12, 70);
+    ctx.fillRect(-25, -48, 50, 9);
 
     // PIERNAS
-    ctx.fillStyle = "#24143d";
-    ctx.fillRect(-19, -43, 15, 38);
-    ctx.fillRect(5, -43, 15, 38);
+    ctx.fillStyle = dark;
+    ctx.fillRect(-19, -43, 16, 36);
+    ctx.fillRect(5, -43, 16, 36);
 
-    // ZAPATOS
+    // BOTAS
     ctx.fillStyle = "#171020";
-    ctx.fillRect(-23, -9, 22, 10);
-    ctx.fillRect(5, -9, 22, 10);
+    ctx.fillRect(-24, -9, 24, 11);
+    ctx.fillRect(5, -9, 24, 11);
 
     // CUERPO
-    ctx.fillStyle = outfit;
-    ctx.fillRect(-22, -100, 44, 55);
+    ctx.fillStyle = main;
+    ctx.fillRect(-25, -108, 50, 63);
+
+    // HOMBRERAS
+    ctx.fillStyle = light;
+    ctx.fillRect(-31, -108, 13, 18);
+    ctx.fillRect(18, -108, 13, 18);
+
+    // PECHO
+    ctx.fillStyle = detail;
+    ctx.fillRect(-8, -101, 16, 25);
+    ctx.fillRect(-4, -96, 8, 15);
 
     // CINTURÓN
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(-21, -50, 42, 7);
+    ctx.fillStyle = dark;
+    ctx.fillRect(-24, -51, 48, 8);
+
+    ctx.fillStyle = detail;
+    ctx.fillRect(-5, -52, 10, 10);
 
     // CUELLO
     ctx.fillStyle = skin;
-    ctx.fillRect(-8, -111, 16, 13);
+    ctx.fillRect(-9, -119, 18, 13);
 
     // CABEZA
     ctx.fillStyle = skin;
-    ctx.fillRect(-18, -143, 36, 34);
+    ctx.fillRect(-18, -151, 36, 34);
 
-    // PELO
-    ctx.fillStyle = flash ? "#ffffff" : "#291447";
-    ctx.fillRect(-20, -149, 40, 13);
-    ctx.fillRect(-20, -139, 7, 12);
+    // DETALLES DE CADA JEFE
+    if (boss.type === "shadow") {
+      // SHADOW KING
+      ctx.fillStyle = dark;
+      ctx.fillRect(-23, -155, 46, 12);
+      ctx.fillRect(-20, -164, 9, 13);
+      ctx.fillRect(-4, -170, 9, 19);
+      ctx.fillRect(13, -164, 9, 13);
 
-    // OJOS
-    ctx.fillStyle = "#21152d";
-    ctx.fillRect(5, -132, 5, 5);
+      ctx.fillStyle = light;
+      ctx.fillRect(-10, -139, 7, 5);
+      ctx.fillRect(5, -139, 7, 5);
 
-    // GUANTES
-    ctx.fillStyle = flash ? "#ffffff" : fighter.color;
-
-    if (fighter.attacking) {
-      ctx.fillRect(19, -105, 36, 18);
-      ctx.fillRect(45, -109, 17, 22);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(48, -106, 9, 6);
-
-    } else if (fighter.blocking) {
-      ctx.fillRect(7, -126, 17, 22);
-      ctx.fillRect(19, -119, 17, 22);
-
-    } else {
-      ctx.fillRect(15, -91, 19, 19);
-      ctx.fillRect(-30, -91, 19, 19);
+      ctx.fillStyle = dark;
+      ctx.fillRect(-22, -127, 8, 18);
+      ctx.fillRect(14, -127, 8, 18);
     }
 
-    // DETALLES
-    ctx.fillStyle = "rgba(255,255,255,0.3)";
-    ctx.fillRect(-15, -94, 7, 20);
+    if (boss.type === "fire") {
+      // BLAZE QUEEN
+      ctx.fillStyle = dark;
+      ctx.fillRect(-22, -157, 44, 15);
+      ctx.fillRect(-26, -148, 9, 18);
+      ctx.fillRect(17, -148, 9, 18);
+
+      ctx.fillStyle = light;
+      ctx.fillRect(-17, -169, 9, 18);
+      ctx.fillRect(-5, -174, 10, 20);
+      ctx.fillRect(9, -168, 9, 18);
+
+      ctx.fillStyle = detail;
+      ctx.fillRect(-10, -139, 7, 5);
+      ctx.fillRect(5, -139, 7, 5);
+
+      ctx.fillStyle = light;
+      ctx.fillRect(-31, -114, 10, 9);
+      ctx.fillRect(21, -114, 10, 9);
+    }
+
+    if (boss.type === "nova") {
+      // NOVA EMPRESS
+      ctx.fillStyle = dark;
+      ctx.fillRect(-23, -155, 46, 15);
+      ctx.fillRect(-25, -145, 8, 25);
+      ctx.fillRect(17, -145, 8, 25);
+
+      ctx.fillStyle = light;
+      ctx.fillRect(-5, -171, 10, 13);
+      ctx.fillRect(-17, -163, 8, 9);
+      ctx.fillRect(9, -163, 8, 9);
+
+      ctx.fillStyle = detail;
+      ctx.fillRect(-10, -139, 7, 5);
+      ctx.fillRect(5, -139, 7, 5);
+      ctx.fillRect(-4, -119, 8, 8);
+    }
+
+    if (boss.type === "royal") {
+      // ROYAL CHAMPION
+      ctx.fillStyle = dark;
+      ctx.fillRect(-23, -155, 46, 13);
+
+      ctx.fillStyle = light;
+      ctx.fillRect(-20, -166, 9, 15);
+      ctx.fillRect(-5, -174, 10, 23);
+      ctx.fillRect(11, -166, 9, 15);
+
+      ctx.fillStyle = detail;
+      ctx.fillRect(-10, -139, 7, 5);
+      ctx.fillRect(5, -139, 7, 5);
+
+      ctx.fillStyle = light;
+      ctx.fillRect(-31, -108, 13, 10);
+      ctx.fillRect(18, -108, 13, 10);
+    }
+
+    // BRAZOS Y GUANTES
+    ctx.fillStyle = main;
+
+    if (fighter.attacking) {
+      ctx.fillRect(20, -106, 38, 17);
+      ctx.fillRect(49, -112, 19, 24);
+
+      ctx.fillStyle = detail;
+      ctx.fillRect(53, -107, 10, 7);
+    } else if (fighter.blocking) {
+      ctx.fillRect(7, -126, 18, 23);
+      ctx.fillRect(19, -119, 19, 22);
+    } else {
+      ctx.fillRect(15, -91, 20, 20);
+      ctx.fillRect(-35, -91, 20, 20);
+    }
+
+    // BRILLO DE ARMADURA
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(-17, -99, 6, 20);
+    ctx.fillRect(11, -99, 5, 16);
 
     ctx.restore();
+    return;
   }
 
+  // PERSONAJES NORMALES
+  // SOMBRA
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.fillRect(-30, 10, 60, 8);
+
+  // PIERNAS
+  ctx.fillStyle = "#24143d";
+  ctx.fillRect(-19, -43, 15, 38);
+  ctx.fillRect(5, -43, 15, 38);
+
+  // ZAPATOS
+  ctx.fillStyle = "#171020";
+  ctx.fillRect(-23, -9, 22, 10);
+  ctx.fillRect(5, -9, 22, 10);
+
+  // CUERPO
+  ctx.fillStyle = outfit;
+  ctx.fillRect(-22, -100, 44, 55);
+
+  // CINTURÓN
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-21, -50, 42, 7);
+
+  // CUELLO
+  ctx.fillStyle = skin;
+  ctx.fillRect(-8, -111, 16, 13);
+
+  // CABEZA
+  ctx.fillStyle = skin;
+  ctx.fillRect(-18, -143, 36, 34);
+
+  // PELO
+  ctx.fillStyle = flash ? "#ffffff" : "#291447";
+  ctx.fillRect(-20, -149, 40, 13);
+  ctx.fillRect(-20, -139, 7, 12);
+
+  // OJOS
+  ctx.fillStyle = "#21152d";
+  ctx.fillRect(5, -132, 5, 5);
+
+  // GUANTES
+  ctx.fillStyle = flash ? "#ffffff" : fighter.color;
+
+  if (fighter.attacking) {
+    ctx.fillRect(19, -105, 36, 18);
+    ctx.fillRect(45, -109, 17, 22);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(48, -106, 9, 6);
+  } else if (fighter.blocking) {
+    ctx.fillRect(7, -126, 17, 22);
+    ctx.fillRect(19, -119, 17, 22);
+  } else {
+    ctx.fillRect(15, -91, 19, 19);
+    ctx.fillRect(-30, -91, 19, 19);
+  }
+
+  // DETALLES
+  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  ctx.fillRect(-15, -94, 7, 20);
+
+  ctx.restore();
+}
+   
   // ========================================
   // DIBUJAR ARENA
   // ========================================
