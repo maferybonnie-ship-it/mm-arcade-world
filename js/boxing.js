@@ -995,8 +995,7 @@ if (Math.random() < blockChance) {
   resultPanel.hidden = true;
 
   if (isKnockout) {
-    koOverlay.querySelector(".ko-caption").textContent =
-      playerWon ? "¡VICTORIA!" : "¡DERROTA!";
+    koOverlay.querySelector(".ko-caption").textContent = "";
 
     koOverlay.querySelector(".ko-subtitle").textContent =
       playerWon
