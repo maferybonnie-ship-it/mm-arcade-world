@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160d2b">
+  <title>PLAYER PROFILE | M&M ARCADE WORLD</title>
+
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/profile.css">
+</head>
+<body>
+
+  <main class="profile-page">
+
+    <header class="profile-header">
+      <a href="menu.html" class="back-button">← BACK TO ARCADE</a>
+      <h1>PLAYER PROFILE</h1>
+      <p>M&M ARCADE WORLD</p>
+    </header>
+
+    <section class="profile-card">
+
+      <div class="avatar">
+        <span>♡</span>
+      </div>
+
+      <h2 id="playerName">MAFER</h2>
+      <p class="player-rank">ARCADE PLAYER</p>
+
+      <div class="level-display">
+        <span>LEVEL</span>
+        <strong id="playerLevel">1</strong>
+      </div>
+
+      <div class="experience-section">
+        <div class="experience-label">
+          <span>EXPERIENCE</span>
+          <span id="experienceText">0 / 100 XP</span>
+        </div>
+
+        <div class="experience-bar">
+          <div id="experienceFill"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="statistics">
+
+      <h2>YOUR STATISTICS</h2>
+
+      <div class="statistics-grid">
+
+        <article class="stat-card">
+          <span>🪙</span>
+          <p>COINS</p>
+          <strong id="playerCoins">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <span>🎮</span>
+          <p>GAMES PLAYED</p>
+          <strong id="gamesPlayed">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <span>🏆</span>
+          <p>ACHIEVEMENTS</p>
+          <strong id="achievementCount">0</strong>
+        </article>
+
+      </div>
+
+    </section>
+
+    <section class="achievements-section">
+      <h2>ACHIEVEMENTS</h2>
+
+      <div id="achievementsList" class="achievements-list">
+        <p class="empty-achievements">
+          Your adventures are waiting. Start playing to unlock achievements!
+        </p>
+      </div>
+    </section>
+
+    <footer class="profile-footer">
+      ✦ YOUR ADVENTURE IS JUST BEGINNING ✦
+    </footer>
+
+  </main>
+
+  <script src="../js/profile.js"></script>
+
+</body>
+</html>
