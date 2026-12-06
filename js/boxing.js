@@ -298,55 +298,63 @@ document.addEventListener("DOMContentLoaded", () => {
   // INTELIGENCIA ARTIFICIAL
   // ========================================
 
-  function updateEnemy(delta) {
-    const enemy = game.enemy;
-    const player = game.player;
+ 
+function updateEnemy(delta) {
+  const enemy = game.enemy;
+  const player = game.player;
 
-    if (!enemy || !player || !game.active) return;
+  if (!enemy || !player || !game.active) return;
 
-    const distance = Math.abs(player.x - enemy.x);
-    const movement = enemy.speed * delta / 16.67;
+  const distance = Math.abs(player.x - enemy.x);
+  const movement = enemy.speed * delta / 16.67;
 
-    enemy.facing = enemy.x > player.x ? -1 : 1;
+  // El rival mira hacia Mafer
+  enemy.facing = enemy.x > player.x ? -1 : 1;
 
-    if (enemy.actionTimer > 0) {
-      enemy.actionTimer -= delta;
-    } else {
-      enemy.attacking = false;
-      enemy.blocking = false;
-    }
+  // Actualizar animaciones
+  if (enemy.actionTimer > 0) {
+    enemy.actionTimer -= delta;
+  } else {
+    enemy.attacking = false;
+    enemy.blocking = false;
+  }
 
-    if (enemy.attackCooldown > 0) {
-      enemy.attackCooldown -= delta;
-    }
+  if (enemy.attackCooldown > 0) {
+    enemy.attackCooldown -= delta;
+  }
 
-    if (enemy.hitFlash > 0) {
-      enemy.hitFlash -= delta;
-    }
+  if (enemy.hitFlash > 0) {
+    enemy.hitFlash -= delta;
+  }
 
-    if (distance > 145) {
-      enemy.x -= movement * enemy.facing;
-    } else if (distance < 95) {
-      enemy.x += movement * 0.5 * enemy.facing;
-    }
+  // Acercarse al jugador
+  if (distance > 125) {
+    enemy.x += movement * enemy.facing;
+  }
 
-    enemy.x = Math.max(495, Math.min(825, enemy.x));
+  // Mantener distancia de combate
+  else if (distance < 95) {
+    enemy.x -= movement * 0.5 * enemy.facing;
+  }
 
-    const now = performance.now();
+  enemy.x = Math.max(495, Math.min(825, enemy.x));
 
-    if (now - game.lastAIAction > 1050 + Math.random() * 650) {
-      game.lastAIAction = now;
+  // Decisiones de combate
+  const now = performance.now();
 
-      if (distance < 150 && enemy.attackCooldown <= 0) {
-        if (Math.random() < 0.25) {
-          enemy.blocking = true;
-          enemy.actionTimer = 550;
-        } else {
-          enemyPunch();
-        }
+  if (now - game.lastAIAction > 800 + Math.random() * 500) {
+    game.lastAIAction = now;
+
+    if (distance < 155 && enemy.attackCooldown <= 0) {
+      if (Math.random() < 0.20) {
+        enemy.blocking = true;
+        enemy.actionTimer = 550;
+      } else {
+        enemyPunch();
       }
     }
   }
+}
 
   // ========================================
   // GOLPES DEL JUGADOR
