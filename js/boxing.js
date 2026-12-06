@@ -1015,8 +1015,9 @@ if (Math.random() < blockChance) {
     fightStage.classList.add("ko-shake");
 
     setTimeout(() => {
-      resultPanel.hidden = false;
-    }, 2100);
+  koOverlay.hidden = true;
+  resultPanel.hidden = false;
+}, 2100);
 
   } else {
     resultPanel.hidden = false;
