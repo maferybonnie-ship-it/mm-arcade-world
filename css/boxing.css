@@ -856,3 +856,304 @@
     min-width: 58px;
   }
 }
+
+/* =========================================
+   M&M ARCADE - TRAIN / UNLOCK / CHAMPION
+========================================= */
+
+.boxing-submenu {
+  width: 100%;
+  margin: 30px auto;
+  padding: 30px 22px;
+  border: 1px solid rgba(255, 120, 201, 0.35);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at top, rgba(125, 65, 180, 0.2), transparent 55%),
+    rgba(20, 10, 35, 0.96);
+  box-shadow: 0 0 30px rgba(167, 123, 255, 0.12);
+  animation: boxingPanelAppear 0.35s ease;
+}
+
+.boxing-submenu[hidden] {
+  display: none !important;
+}
+
+@keyframes boxingPanelAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.boxing-submenu > .boxing-back {
+  padding: 10px 16px;
+  border: 1px solid #a77bff;
+  border-radius: 6px;
+  background: rgba(75, 40, 110, 0.5);
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boxing-submenu .section-heading {
+  margin: 28px 0;
+  text-align: center;
+}
+
+.boxing-submenu .section-heading span {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.boxing-submenu .section-heading p {
+  color: #b9a5d0;
+  font-size: 13px;
+}
+
+.training-profile {
+  margin: 25px auto;
+  text-align: center;
+}
+
+.training-avatar {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  margin: auto;
+  border: 2px solid #ff78c9;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #542b80, #1b102d);
+  box-shadow: 0 0 25px rgba(255, 120, 201, 0.35);
+  font-size: 42px;
+}
+
+.training-profile h2 {
+  margin: 12px 0 5px;
+  color: #ffc2e7;
+}
+
+.training-profile p,
+.training-note {
+  color: #b9a5d0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.training-stats,
+.unlock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.training-stat,
+.unlock-item {
+  padding: 22px 14px;
+  border: 1px solid rgba(167, 123, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(55, 31, 79, 0.55);
+  text-align: center;
+  transition: 0.25s;
+}
+
+.training-stat:hover,
+.unlock-item:hover {
+  transform: translateY(-4px);
+  border-color: #ff78c9;
+  box-shadow: 0 0 18px rgba(255, 120, 201, 0.15);
+}
+
+.training-stat > span,
+.unlock-item > span {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 30px;
+}
+
+.training-stat strong,
+.unlock-item strong {
+  display: block;
+  color: #ffc2e7;
+  font-size: 11px;
+}
+
+.training-stat p {
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.training-stat button,
+.unlock-item button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 8px;
+  border: 1px solid #ff78c9;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #793caa, #bd4f9b);
+  color: white;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.training-stat button:hover,
+.unlock-item button:hover {
+  filter: brightness(1.25);
+  transform: scale(1.03);
+}
+
+.unlock-wallet {
+  width: fit-content;
+  margin: 20px auto;
+  padding: 13px 22px;
+  border: 1px solid #ffc2e7;
+  border-radius: 8px;
+  background: rgba(80, 42, 100, 0.5);
+  color: #fff;
+  font-size: 13px;
+}
+
+.unlock-wallet strong {
+  color: #ffcf68;
+}
+
+.unlock-item p {
+  min-height: 30px;
+  color: #b9a5d0;
+  font-size: 11px;
+}
+
+.champion-trophy {
+  margin: 25px auto;
+  text-align: center;
+  font-size: 75px;
+  filter: drop-shadow(0 0 18px rgba(255, 207, 104, 0.45));
+  animation: trophyFloat 2s ease-in-out infinite;
+}
+
+@keyframes trophyFloat {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.champion-title {
+  color: #ffc2e7;
+  font-size: 17px;
+  text-align: center;
+}
+
+.champion-description {
+  max-width: 550px;
+  margin: 15px auto 28px;
+  color: #b9a5d0;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.champion-progress {
+  max-width: 550px;
+  margin: 25px auto;
+  padding: 18px;
+  border: 1px solid rgba(167, 123, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(55, 31, 79, 0.55);
+}
+
+.champion-progress > span {
+  color: #b9a5d0;
+  font-size: 10px;
+}
+
+.champion-progress > strong {
+  float: right;
+  color: #ffcf68;
+}
+
+.champion-progress-track {
+  height: 12px;
+  margin-top: 15px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #261638;
+}
+
+.champion-progress-track > div {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a77bff, #ff78c9);
+  transition: width 0.4s;
+}
+
+.champion-bosses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.champion-bosses > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 17px 8px;
+  border: 1px solid rgba(255, 120, 201, 0.25);
+  border-radius: 8px;
+  background: rgba(55, 31, 79, 0.55);
+  color: #fff;
+  font-size: 25px;
+}
+
+.champion-bosses span {
+  color: #b9a5d0;
+  font-size: 10px;
+}
+
+.champion-bosses strong {
+  color: #ffc2e7;
+  font-size: 10px;
+}
+
+.champion-start-button {
+  display: block;
+  width: min(100%, 350px);
+  margin: 30px auto 10px;
+  padding: 16px;
+  border: 1px solid #ffc2e7;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #793caa, #bd4f9b);
+  color: white;
+  font-family: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.champion-start-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 20px rgba(255, 120, 201, 0.3);
+}
+
+@media (max-width: 600px) {
+  .training-stats,
+  .unlock-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .boxing-submenu {
+    padding: 22px 14px;
+  }
+}
