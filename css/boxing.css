@@ -523,3 +523,336 @@
     transition: none !important;
   }
 }
+
+/* =========================================
+   MATÍAS BOXING - COMBAT SCREEN
+========================================= */
+
+[hidden] {
+  display: none !important;
+}
+
+.fight-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+#fightModeLabel {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+/* FIGHT HUD */
+
+.fight-hud {
+  display: grid;
+  grid-template-columns: 1fr 100px 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 2px solid #a77bff;
+  border-radius: 10px;
+  background: linear-gradient(120deg, #28133f, #170d27);
+  box-shadow: 0 0 20px rgba(167,123,255,.2);
+}
+
+.fighter-hud {
+  min-width: 0;
+}
+
+.fighter-hud-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fighter-hud-name span {
+  color: #b9a5d0;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
+.fighter-hud-name strong {
+  color: #ffc2e7;
+  font-size: 12px;
+}
+
+.enemy-hud .fighter-hud-name strong {
+  color: #a77bff;
+}
+
+.health-track {
+  height: 18px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: #090611;
+}
+
+.health-fill {
+  width: 100%;
+  height: 100%;
+  transition: width .25s ease;
+}
+
+.player-health {
+  background: linear-gradient(90deg, #ff4da6, #ff9bd7);
+  box-shadow: 0 0 12px #ff78c9;
+}
+
+.enemy-health {
+  background: linear-gradient(90deg, #7044d9, #b99aff);
+  box-shadow: 0 0 12px #a77bff;
+}
+
+.fighter-hud > span {
+  display: block;
+  margin-top: 7px;
+  color: #c5b5d9;
+  font-size: 10px;
+}
+
+.enemy-hud {
+  text-align: right;
+}
+
+.fight-timer {
+  text-align: center;
+}
+
+.fight-timer > span {
+  color: #a77bff;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
+.fight-timer > strong {
+  display: block;
+  margin: 5px 0;
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+}
+
+#fightTimer {
+  color: white;
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  text-shadow: 0 0 12px #ff78c9;
+}
+
+/* COMBAT ARENA */
+
+.fight-stage {
+  position: relative;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 3px solid #a77bff;
+  border-radius: 10px;
+  background: #170d27;
+  box-shadow:
+    0 0 25px rgba(167,123,255,.25),
+    inset 0 0 30px rgba(0,0,0,.4);
+}
+
+#boxingCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.fight-announcement {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  z-index: 5;
+  padding: 16px 24px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffc2e7;
+  border-radius: 6px;
+  background: rgba(25, 10, 40, .92);
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: clamp(13px, 3vw, 24px);
+  text-align: center;
+  text-shadow: 0 0 15px #ff78c9;
+  box-shadow: 0 0 25px #ff78c9;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+.announcement-hidden {
+  opacity: 0;
+}
+
+/* CONTROLS */
+
+.fight-controls {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(255,120,201,.25);
+  border-radius: 10px;
+  background: rgba(35,19,53,.8);
+}
+
+.keyboard-guide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.keyboard-guide span {
+  padding: 8px 10px;
+  border: 1px solid rgba(167,123,255,.4);
+  border-radius: 5px;
+  background: #1c1031;
+  color: #d9c5ef;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
+.fight-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fight-button {
+  min-width: 75px;
+  min-height: 58px;
+  padding: 10px;
+  border: 2px solid #a77bff;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #452269, #241238);
+  color: white;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: transform .15s, box-shadow .15s;
+}
+
+.fight-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 15px rgba(167,123,255,.5);
+}
+
+.fight-button:active {
+  transform: scale(.94);
+}
+
+.punch-button {
+  border-color: #ff78c9;
+  background: linear-gradient(145deg, #a52b75, #54204d);
+}
+
+.defense-button {
+  border-color: #75caff;
+  background: linear-gradient(145deg, #315a91, #20284c);
+}
+
+/* RESULTADO */
+
+.fight-result {
+  margin-top: 20px;
+  padding: 30px 20px;
+  border: 2px solid #ff78c9;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #351849, #170d27);
+  text-align: center;
+  box-shadow: 0 0 25px rgba(255,120,201,.2);
+}
+
+.fight-result h2 {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 3vw, 22px);
+}
+
+.fight-result p {
+  margin: 15px 0 20px;
+  color: #d8c5e8;
+  font-size: 14px;
+}
+
+.fight-result button {
+  margin: 5px;
+  padding: 13px 17px;
+  border: 1px solid #ff78c9;
+  border-radius: 5px;
+  background: #54204d;
+  color: white;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.fight-result button:hover {
+  background: #a52b75;
+  box-shadow: 0 0 15px #ff78c9;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .fight-hud {
+    grid-template-columns: 1fr 65px 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .fighter-hud-name {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .fighter-hud-name span {
+    font-size: 6px;
+  }
+
+  .fighter-hud-name strong {
+    font-size: 10px;
+  }
+
+  .health-track {
+    height: 13px;
+  }
+
+  #fightTimer {
+    font-size: 18px;
+  }
+
+  .fight-controls {
+    padding: 12px 8px;
+  }
+
+  .fight-button {
+    min-width: 65px;
+    min-height: 55px;
+    font-size: 8px;
+  }
+
+  .keyboard-guide span {
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fight-buttons {
+    gap: 7px;
+  }
+
+  .fight-button {
+    min-width: 58px;
+  }
+}
