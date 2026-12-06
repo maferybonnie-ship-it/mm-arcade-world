@@ -788,7 +788,26 @@ if (Math.random() < blockChance) {
     if (playerWon) {
       resultTitle.textContent = "🏆 VICTORIA";
       resultMessage.textContent =
-        "¡Increíble combate! Has conquistado la arena.";
+  "¡Increíble combate! Has conquistado la arena.";
+
+if (game.mode === "champion") {
+  const nextWin = (boxingSave.championWins || 0) + 1;
+
+  const defeatedBoss = championBosses.find(
+    boss => boss.wins === nextWin
+  );
+
+  if (defeatedBoss) {
+    resultTitle.textContent = "👑 JEFE DERROTADO";
+
+    resultMessage.textContent = nextWin === 20
+      ? "¡DERROTASTE AL ROYAL CHAMPION! ¡ERES LA REINA DEL BOXEO!"
+      : "¡Has derrotado a " + defeatedBoss.name + "! El campeonato continúa.";
+  } else {
+    resultMessage.textContent =
+      "¡Victoria! Sigue avanzando hacia el próximo jefe.";
+  }
+}
 
       saveReward();
        if (game.mode === "survival") {
@@ -1026,11 +1045,43 @@ if (game.mode === "champion") {
   // ========================================
 
   const championBosses = [
-    { wins: 5, name: "SHADOW KING", health: 160, power: 14, speed: 2.5, color: "#8d72ff" },
-    { wins: 10, name: "BLAZE QUEEN", health: 210, power: 18, speed: 2.8, color: "#ff765d" },
-    { wins: 15, name: "NOVA EMPRESS", health: 260, power: 22, speed: 3, color: "#ff78c9" },
-    { wins: 20, name: "ROYAL CHAMPION", health: 330, power: 27, speed: 3.3, color: "#ffd166" }
-  ];
+  {
+    wins: 5,
+    name: "SHADOW KING",
+    health: 160,
+    power: 14,
+    speed: 2.5,
+    defense: 1.25,
+    color: "#8d72ff"
+  },
+  {
+    wins: 10,
+    name: "BLAZE QUEEN",
+    health: 210,
+    power: 18,
+    speed: 2.8,
+    defense: 1.4,
+    color: "#ff765d"
+  },
+  {
+    wins: 15,
+    name: "NOVA EMPRESS",
+    health: 260,
+    power: 22,
+    speed: 3,
+    defense: 1.55,
+    color: "#ff78c9"
+  },
+  {
+    wins: 20,
+    name: "ROYAL CHAMPION",
+    health: 330,
+    power: 27,
+    speed: 3.3,
+    defense: 1.75,
+    color: "#ffd166"
+  }
+];
 
   function updateChampionDisplay() {
   const wins = Math.min(20, boxingSave.championWins || 0);
@@ -1085,6 +1136,7 @@ if (game.mode === "champion") {
       game.enemy.health = boss.health;
       game.enemy.power = boss.power;
       game.enemy.speed = boss.speed;
+      game.enemy.defense = boss.defense;
 
       enemyNameElement.textContent = boss.name;
       updateHUD();
