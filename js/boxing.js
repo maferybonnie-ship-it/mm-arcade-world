@@ -163,9 +163,25 @@ function createFighter(name, x, color, isPlayer) {
     game.active = true;
     game.matchFinished = false;
 
-    const enemyIndex = Math.floor(Math.random() * enemies.length);
-    const selectedEnemy = enemies[enemyIndex];
+    const trainingScore = Object.values(boxingSave.stats)
+  .reduce((total, value) => total + (value - 100), 0);
 
+const difficultyIndex = Math.min(
+  enemies.length - 1,
+  Math.floor(trainingScore / 40)
+);
+
+const availableEnemies = enemies.slice(
+  0,
+  difficultyIndex + 1
+);
+
+const enemyIndex = Math.floor(
+  Math.random() * availableEnemies.length
+);
+
+const selectedEnemy = availableEnemies[enemyIndex];
+     
     game.player = createFighter(
       "MAFER",
       250,
