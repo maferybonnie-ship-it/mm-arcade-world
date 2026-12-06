@@ -53,8 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
     roundInterval: null,
     keys: {},
     buttons: {},
-    matchFinished: false
-     survivalWave: 1,
+    matchFinished: false,
+   survivalWave: 1,
   };
 
   
@@ -473,77 +473,53 @@ if (Math.random() < blockChance) {
   // ========================================
 
   function playerPunch(strong = false) {
-    const player = game.player;
-    const enemy = game.enemy;
+  const player = game.player;
+  const enemy = game.enemy;
 
-    if (!game.active || !player || !enemy) return;
-    if (player.attackCooldown > 0) return;
-    if (player.blocking || player.dodging) return;
+  if (!game.active || !player || !enemy) return;
+  if (player.attackCooldown > 0) return;
+  if (player.blocking || player.dodging) return;
 
-    player.attacking = true;
-    player.actionTimer = strong ? 380 : 220;
-    player.attackCooldown = strong ? 750 : 350;
+  player.attacking = true;
+  player.actionTimer = strong ? 380 : 220;
+  player.attackCooldown = strong ? 750 : 350;
 
-    const distance = Math.abs(player.x - enemy.x);
+  const distance = Math.abs(player.x - enemy.x);
 
-    if (distance < (strong ? 155 : 125)) {
-      const gloveBonus = boxingSave.unlocked.includes("goldenGloves")
-  ? 1.15
-  : 1;
+  if (distance < (strong ? 155 : 125)) {
+    const gloveBonus = boxingSave.unlocked.includes("goldenGloves") ? 1.15 : 1;
+    const fireBonus = boxingSave.unlocked.includes("firePunch") ? 1.35 : 1;
+    const specialPower = gloveBonus * fireBonus;
 
-const fireBonus = boxingSave.unlocked.includes("firePunch")
-  ? 1.35
-  : 1;
+    if (enemy.blocking) {
+      enemy.health -= Math.max(
+        1,
+        Math.round((strong ? 3 : 1) * specialPower / (enemy.defense || 1))
+      );
+    } else {
+      enemy.health -= Math.max(
+        1,
+        Math.round(
+          (strong ? 17 : 9) *
+          (boxingSave.stats.power / 100) *
+          specialPower /
+          (enemy.defense || 1)
+        )
+      );
+    }
 
-const specialPower = gloveBonus * fireBonus;
+    enemy.hitFlash = 160;
+    enemy.x += player.facing * (strong ? 17 : 8);
 
-const gloveBonus = boxingSave.unlocked.includes("goldenGloves") ? 1.15 : 1;
-const fireBonus = boxingSave.unlocked.includes("firePunch") ? 1.35 : 1;
-const specialPower = gloveBonus * fireBonus;
+    updateHUD();
 
-if (enemy.blocking) {
-  enemy.health -= Math.max(
-    1,
-    Math.round((strong ? 3 : 1) * specialPower / (enemy.defense || 1))
-  );
-} else {
-  enemy.health -= Math.max(
-    1,
-    Math.round(
-      (strong ? 17 : 9) *
-      (boxingSave.stats.power / 100) *
-      specialPower /
-      (enemy.defense || 1)
-    )
-  );
-}
-  enemy.health -= Math.max(
-    1,
-    Math.round((strong ? 3 : 1) / (enemy.defense || 1))
-  );
-} else {
-  enemy.health -= Math.max(
-    1,
-    Math.round(
-      (strong ? 17 : 9) *
-      (boxingSave.stats.power / 100) /
-      (enemy.defense || 1)
-    )
-  );
-}
-
-      enemy.hitFlash = 160;
-      enemy.x += player.facing * (strong ? 17 : 8);
-
+    if (enemy.health <= 0) {
+      enemy.health = 0;
       updateHUD();
-
-      if (enemy.health <= 0) {
-        enemy.health = 0;
-        updateHUD();
-        finishFight(true);
-      }
+      finishFight(true);
     }
   }
+}
 
   // ========================================
   // GOLPE DEL RIVAL
@@ -1102,8 +1078,7 @@ if (game.mode === "champion") {
 
   document.getElementById("startChampionButton")
     .addEventListener("click", startChampionFight);
-
-  updateChampionDisplay();
+   
 
   // ========================================
   // SISTEMA DE ENTRENAMIENTO
