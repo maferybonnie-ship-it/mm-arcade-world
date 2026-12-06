@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Defend the Castle | M&M Arcade World</title>
+  <link rel="stylesheet" href="../css/castle.css">
+</head>
+<body>
+
+  <main class="castle-game">
+
+    <header class="castle-header">
+      <a href="../pages/menu.html" class="back-button">← VOLVER</a>
+      <h1>DEFEND THE CASTLE</h1>
+      <p>MAFER EDITION</p>
+    </header>
+
+    <section class="castle-intro">
+      <div class="castle-logo">🏰</div>
+      <h2>PROTECT YOUR KINGDOM</h2>
+      <p>¡Defiende el castillo y supera los 20 niveles!</p>
+      <button id="startCastleButton">START GAME</button>
+    </section>
+
+    <section class="castle-hud">
+      <div>❤️ VIDA: <span id="castleHealth">100</span></div>
+      <div>⭐ NIVEL: <span id="castleLevel">1</span>/20</div>
+      <div>🪙 MONEDAS: <span id="castleCoins">0</span></div>
+    </section>
+
+    <section class="castle-arena" id="castleArena">
+      <div class="castle-sky">
+        <span class="castle-cloud cloud-one">☁️</span>
+        <span class="castle-cloud cloud-two">☁️</span>
+      </div>
+
+      <div class="castle-background">
+        <div class="castle-building">🏰</div>
+        <div class="castle-enemies" id="castleEnemies"></div>
+      </div>
+
+      <div class="castle-ground"></div>
+    </section>
+
+    <section class="castle-controls">
+      <button id="attackCastleButton">⚔️ ATTACK</button>
+      <button id="defendCastleButton">🛡️ DEFEND</button>
+      <button id="specialCastleButton">✨ SPECIAL</button>
+    </section>
+
+    <section class="castle-message" id="castleMessage">
+      PREPÁRATE PARA DEFENDER EL REINO
+    </section>
+
+  </main>
+
+  <script src="../js/castle.js"></script>
+</body>
+</html>
