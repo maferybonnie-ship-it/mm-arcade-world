@@ -1,0 +1,525 @@
+/* =========================================
+   MATÍAS BOXING - PIXEL FIGHTING ARENA
+========================================= */
+
+.boxing-page {
+  min-height: 100vh;
+  color: #fff7ff;
+  background:
+    radial-gradient(ellipse at 50% 10%, #54216f 0%, transparent 45%),
+    linear-gradient(180deg, #160b28 0%, #10091e 55%, #080611 100%);
+  font-family: var(--font-main);
+  overflow-x: hidden;
+}
+
+.boxing-container {
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  padding: 24px 0 30px;
+}
+
+/* HEADER */
+
+.boxing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 120, 201, 0.25);
+}
+
+.boxing-back {
+  color: #ffc2e7;
+  text-decoration: none;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  transition: 0.2s;
+}
+
+.boxing-back:hover {
+  color: #fff;
+  text-shadow: 0 0 12px #ff78c9;
+  transform: translateX(-4px);
+}
+
+.boxing-logo {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.boxing-logo > span {
+  font-size: 38px;
+  filter: drop-shadow(0 0 12px #ff78c9);
+}
+
+.boxing-logo h1 {
+  color: #ff9bd7;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2vw, 17px);
+  text-shadow: 3px 3px #672a83, 0 0 15px #ff78c9;
+}
+
+.boxing-logo p {
+  margin-top: 8px;
+  color: #c5b5d9;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.boxing-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: right;
+}
+
+.boxing-player-info span {
+  color: #a77bff;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+.boxing-player-info strong {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+/* INTRO */
+
+.boxing-intro {
+  padding: 45px 10px 30px;
+  text-align: center;
+}
+
+.boxing-eyebrow {
+  color: #a77bff;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.boxing-intro h2 {
+  margin: 19px 0 12px;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 4vw, 39px);
+  text-shadow:
+    4px 4px #792b9c,
+    0 0 22px rgba(255, 120, 201, 0.75);
+  animation: boxingTitleGlow 2.5s ease-in-out infinite alternate;
+}
+
+.boxing-intro > p:last-child {
+  color: #c5b5d9;
+  font-size: 14px;
+}
+
+@keyframes boxingTitleGlow {
+  from {
+    filter: brightness(0.85);
+  }
+  to {
+    filter: brightness(1.3);
+  }
+}
+
+/* ARENA */
+
+.boxing-arena-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-height: 310px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 3px solid #a77bff;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #24123e, #421c55 65%, #171020);
+  box-shadow:
+    0 0 15px rgba(167, 123, 255, 0.4),
+    inset 0 0 35px rgba(0, 0, 0, 0.5);
+}
+
+.arena-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 120, 201, 0.24), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 65px,
+      rgba(255, 255, 255, 0.025) 66px,
+      transparent 68px
+    );
+}
+
+.arena-lights {
+  position: absolute;
+  top: 17px;
+  width: 100%;
+  color: #ffc2e7;
+  text-align: center;
+  font-size: 17px;
+  letter-spacing: 35px;
+  text-shadow: 0 0 12px #ff78c9;
+  animation: arenaLights 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes arenaLights {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.arena-corner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 35%;
+  text-align: center;
+}
+
+.arena-corner > span {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.fighter-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 110px;
+  border: 3px solid #ff78c9;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #642d7b, #24123e);
+  box-shadow: 0 0 22px rgba(255, 120, 201, 0.4);
+  font-size: 52px;
+  animation: fighterFloat 2s ease-in-out infinite;
+}
+
+.arena-corner-right .fighter-placeholder {
+  border-color: #a77bff;
+  background: linear-gradient(145deg, #442b79, #171020);
+  animation-delay: 0.5s;
+}
+
+@keyframes fighterFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.arena-corner strong {
+  color: white;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+}
+
+.arena-vs {
+  position: relative;
+  z-index: 3;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: clamp(25px, 5vw, 48px);
+  font-style: italic;
+  text-shadow:
+    3px 3px #ff4da6,
+    0 0 20px #ff78c9;
+  animation: vsPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes vsPulse {
+  from {
+    transform: scale(0.95) rotate(-5deg);
+  }
+  to {
+    transform: scale(1.1) rotate(5deg);
+  }
+}
+
+.arena-floor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 35px;
+  border-top: 3px solid #ff78c9;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #261436 0,
+      #261436 38px,
+      #382047 39px,
+      #382047 76px
+    );
+  box-shadow: 0 -5px 20px rgba(255, 120, 201, 0.2);
+}
+
+.arena-caption {
+  position: absolute;
+  bottom: 10px;
+  z-index: 2;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 2px;
+}
+
+/* GAME MODES */
+
+.boxing-modes {
+  padding: 48px 0 25px;
+}
+
+.section-heading {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.section-heading > span {
+  color: #ff9bd7;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+}
+
+.section-heading p {
+  margin-top: 10px;
+  color: #b9a5d0;
+  font-size: 13px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 205px;
+  padding: 23px 20px;
+  overflow: hidden;
+  border: 2px solid rgba(167, 123, 255, 0.45);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #2c1944, #170e27);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.mode-card::after {
+  position: absolute;
+  right: -35px;
+  bottom: -50px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 120, 201, 0.12);
+  content: "";
+  transition: transform 0.3s;
+}
+
+.mode-card:hover {
+  transform: translateY(-8px);
+  border-color: #ff78c9;
+  box-shadow: 0 10px 30px rgba(255, 120, 201, 0.18);
+}
+
+.mode-card:hover::after {
+  transform: scale(1.5);
+}
+
+.mode-icon {
+  margin-bottom: 19px;
+  font-size: 30px;
+}
+
+.mode-title {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+}
+
+.mode-description {
+  margin-top: 13px;
+  color: #c5b5d9;
+  font-size: 12px;
+}
+
+.mode-action {
+  margin-top: auto;
+  padding-top: 22px;
+  color: #a77bff;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+.survival-mode {
+  border-color: rgba(255, 120, 201, 0.5);
+}
+
+.survival-mode .mode-icon {
+  filter: drop-shadow(0 0 10px #ff78c9);
+}
+
+.free-mode {
+  border-color: rgba(167, 123, 255, 0.65);
+}
+
+/* FEATURES */
+
+.boxing-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 30px 0;
+}
+
+.feature-item {
+  padding: 20px 10px;
+  border: 1px solid rgba(255, 120, 201, 0.2);
+  border-radius: 8px;
+  background: rgba(42, 23, 62, 0.6);
+  text-align: center;
+  transition: 0.25s;
+}
+
+.feature-item:hover {
+  border-color: #a77bff;
+  background: rgba(65, 35, 91, 0.8);
+  transform: translateY(-4px);
+}
+
+.feature-item span {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 25px;
+}
+
+.feature-item strong {
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+.feature-item p {
+  margin-top: 9px;
+  color: #b9a5d0;
+  font-size: 11px;
+}
+
+/* FOOTER */
+
+.boxing-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 120, 201, 0.2);
+  color: #8f7ca6;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.boxing-footer span {
+  color: #b78cda;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+  .boxing-header {
+    flex-wrap: wrap;
+  }
+
+  .boxing-logo {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .boxing-back,
+  .boxing-player-info {
+    flex: 1;
+  }
+
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-card {
+    min-height: 175px;
+  }
+
+  .boxing-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .boxing-arena-preview {
+    min-height: 260px;
+  }
+
+  .fighter-placeholder {
+    width: 75px;
+    height: 85px;
+    font-size: 40px;
+  }
+
+  .arena-lights {
+    letter-spacing: 15px;
+  }
+
+  .boxing-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .boxing-container {
+    width: 94%;
+  }
+
+  .boxing-logo h1 {
+    font-size: 10px;
+  }
+
+  .boxing-eyebrow {
+    font-size: 7px;
+  }
+
+  .boxing-intro h2 {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boxing-page *,
+  .boxing-page *::before,
+  .boxing-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
