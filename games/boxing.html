@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -31,90 +32,207 @@
       </div>
     </header>
 
-    <section class="boxing-intro">
-      <p class="boxing-eyebrow">WELCOME TO THE ARENA</p>
-      <h2>READY TO FIGHT?</h2>
-      <p>Entrena, lucha y conviértete en una leyenda del boxeo.</p>
+    <!-- PANTALLA PRINCIPAL -->
+
+    <section id="boxingMenu">
+
+      <section class="boxing-intro">
+        <p class="boxing-eyebrow">WELCOME TO THE ARENA</p>
+        <h2>READY TO FIGHT?</h2>
+        <p>Entrena, lucha y conviértete en una leyenda del boxeo.</p>
+      </section>
+
+      <section class="boxing-arena-preview">
+        <div class="arena-sky"></div>
+        <div class="arena-lights">✦ ✦ ✦ ✦ ✦</div>
+
+        <div class="arena-corner arena-corner-left">
+          <span>PLAYER 01</span>
+          <div class="fighter-placeholder">🥊</div>
+          <strong>MAFER</strong>
+        </div>
+
+        <div class="arena-vs">VS</div>
+
+        <div class="arena-corner arena-corner-right">
+          <span>CHALLENGER</span>
+          <div class="fighter-placeholder">🥊</div>
+          <strong>OPPONENT</strong>
+        </div>
+
+        <div class="arena-floor"></div>
+        <div class="arena-caption">PIXEL BOXING ARENA</div>
+      </section>
+
+      <section class="boxing-modes">
+        <div class="section-heading">
+          <span>CHOOSE YOUR MODE</span>
+          <p>Selecciona tu desafío</p>
+        </div>
+
+        <div class="mode-grid">
+
+          <button class="mode-card campaign-mode" data-mode="campaign">
+            <span class="mode-icon">🏆</span>
+            <span class="mode-title">STORY MODE</span>
+            <span class="mode-description">20 combates. Una leyenda.</span>
+            <span class="mode-action">START CAMPAIGN →</span>
+          </button>
+
+          <button class="mode-card survival-mode" data-mode="survival">
+            <span class="mode-icon">🔥</span>
+            <span class="mode-title">SURVIVAL</span>
+            <span class="mode-description">¿Cuánto tiempo resistirás?</span>
+            <span class="mode-action">ENTER SURVIVAL →</span>
+          </button>
+
+          <button class="mode-card free-mode" data-mode="free">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-title">FREE FIGHT</span>
+            <span class="mode-description">Combate sin límites.</span>
+            <span class="mode-action">FREE COMBAT →</span>
+          </button>
+
+        </div>
+      </section>
+
+      <section class="boxing-features">
+        <div class="feature-item">
+          <span>🥊</span>
+          <strong>FIGHT</strong>
+          <p>Combates dinámicos</p>
+        </div>
+
+        <div class="feature-item">
+          <span>💪</span>
+          <strong>TRAIN</strong>
+          <p>Mejora tus habilidades</p>
+        </div>
+
+        <div class="feature-item">
+          <span>💎</span>
+          <strong>UNLOCK</strong>
+          <p>Consigue recompensas</p>
+        </div>
+
+        <div class="feature-item">
+          <span>👑</span>
+          <strong>CHAMPION</strong>
+          <p>Conquista la arena</p>
+        </div>
+      </section>
+
     </section>
 
-    <section class="boxing-arena-preview">
-      <div class="arena-sky"></div>
-      <div class="arena-lights">✦ ✦ ✦ ✦ ✦</div>
+    <!-- PANTALLA DE COMBATE -->
 
-      <div class="arena-corner arena-corner-left">
-        <span>PLAYER 01</span>
-        <div class="fighter-placeholder">🥊</div>
-        <strong>MAFER</strong>
-      </div>
+    <section id="boxingFight" hidden>
 
-      <div class="arena-vs">VS</div>
-
-      <div class="arena-corner arena-corner-right">
-        <span>CHALLENGER</span>
-        <div class="fighter-placeholder">🥊</div>
-        <strong>OPPONENT</strong>
-      </div>
-
-      <div class="arena-floor"></div>
-      <div class="arena-caption">PIXEL BOXING ARENA</div>
-    </section>
-
-    <section class="boxing-modes">
-      <div class="section-heading">
-        <span>CHOOSE YOUR MODE</span>
-        <p>Selecciona tu desafío</p>
-      </div>
-
-      <div class="mode-grid">
-
-        <button class="mode-card campaign-mode" data-mode="campaign">
-          <span class="mode-icon">🏆</span>
-          <span class="mode-title">STORY MODE</span>
-          <span class="mode-description">20 combates. Una leyenda.</span>
-          <span class="mode-action">START CAMPAIGN →</span>
+      <div class="fight-topbar">
+        <button id="exitFightButton" class="boxing-back">
+          ← SALIR DEL COMBATE
         </button>
-
-        <button class="mode-card survival-mode" data-mode="survival">
-          <span class="mode-icon">🔥</span>
-          <span class="mode-title">SURVIVAL</span>
-          <span class="mode-description">¿Cuánto tiempo resistirás?</span>
-          <span class="mode-action">ENTER SURVIVAL →</span>
-        </button>
-
-        <button class="mode-card free-mode" data-mode="free">
-          <span class="mode-icon">⚡</span>
-          <span class="mode-title">FREE FIGHT</span>
-          <span class="mode-description">Combate sin límites.</span>
-          <span class="mode-action">FREE COMBAT →</span>
-        </button>
-
-      </div>
-    </section>
-
-    <section class="boxing-features">
-      <div class="feature-item">
-        <span>🥊</span>
-        <strong>FIGHT</strong>
-        <p>Combates dinámicos</p>
+        <span id="fightModeLabel">STORY MODE</span>
       </div>
 
-      <div class="feature-item">
-        <span>💪</span>
-        <strong>TRAIN</strong>
-        <p>Mejora tus habilidades</p>
+      <div class="fight-hud">
+
+        <div class="fighter-hud player-hud">
+          <div class="fighter-hud-name">
+            <span>PLAYER 01</span>
+            <strong>MAFER</strong>
+          </div>
+
+          <div class="health-track">
+            <div id="playerHealthBar" class="health-fill player-health"></div>
+          </div>
+
+          <span id="playerHealthText">100 / 100</span>
+        </div>
+
+        <div class="fight-timer">
+          <span>ROUND</span>
+          <strong id="roundNumber">1</strong>
+          <div id="fightTimer">60</div>
+        </div>
+
+        <div class="fighter-hud enemy-hud">
+          <div class="fighter-hud-name">
+            <span>CHALLENGER</span>
+            <strong id="enemyName">RIVAL</strong>
+          </div>
+
+          <div class="health-track">
+            <div id="enemyHealthBar" class="health-fill enemy-health"></div>
+          </div>
+
+          <span id="enemyHealthText">100 / 100</span>
+        </div>
+
       </div>
 
-      <div class="feature-item">
-        <span>💎</span>
-        <strong>UNLOCK</strong>
-        <p>Consigue recompensas</p>
+      <div class="fight-stage">
+
+        <canvas
+          id="boxingCanvas"
+          width="900"
+          height="430"
+          aria-label="Arena de combate de Matías Boxing">
+        </canvas>
+
+        <div id="fightAnnouncement" class="fight-announcement">
+          ROUND 1
+        </div>
+
       </div>
 
-      <div class="feature-item">
-        <span>👑</span>
-        <strong>CHAMPION</strong>
-        <p>Conquista la arena</p>
+      <div class="fight-controls">
+
+        <div class="keyboard-guide">
+          <span>MOVER: A / D</span>
+          <span>GOLPE RÁPIDO: J</span>
+          <span>GOLPE FUERTE: K</span>
+          <span>BLOQUEAR: L</span>
+          <span>ESQUIVAR: SPACE</span>
+        </div>
+
+        <div class="fight-buttons">
+
+          <button id="leftButton" class="fight-button">
+            ◀
+          </button>
+
+          <button id="rightButton" class="fight-button">
+            ▶
+          </button>
+
+          <button id="quickPunchButton" class="fight-button punch-button">
+            J<br>RÁPIDO
+          </button>
+
+          <button id="strongPunchButton" class="fight-button punch-button">
+            K<br>FUERTE
+          </button>
+
+          <button id="blockButton" class="fight-button defense-button">
+            L<br>DEFENSA
+          </button>
+
+          <button id="dodgeButton" class="fight-button defense-button">
+            SPACE<br>ESQUIVAR
+          </button>
+
+        </div>
+
       </div>
+
+      <div id="fightResult" class="fight-result" hidden>
+        <h2 id="fightResultTitle">COMBATE TERMINADO</h2>
+        <p id="fightResultMessage"></p>
+        <button id="rematchButton">VOLVER A JUGAR</button>
+        <button id="fightMenuButton">VOLVER AL MENÚ</button>
+      </div>
+
     </section>
 
     <footer class="boxing-footer">
@@ -125,5 +243,6 @@
   </main>
 
   <script src="../js/boxing.js"></script>
+
 </body>
 </html>
