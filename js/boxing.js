@@ -799,6 +799,194 @@ function updateEnemy(delta) {
       startFight(game.mode);
     });
 
+   
+  // ========================================
+  // NAVEGACIÓN DEL MENÚ PRINCIPAL
+  // ========================================
+
+  const mainMenuSections = [
+    document.querySelector(".boxing-intro"),
+    document.querySelector(".boxing-arena-preview"),
+    document.querySelector(".boxing-modes"),
+    document.querySelector(".boxing-features")
+  ];
+
+  const trainPanel = document.getElementById("boxingTrainPanel");
+  const unlockPanel = document.getElementById("boxingUnlockPanel");
+  const championPanel = document.getElementById("boxingChampionPanel");
+
+  function showMainMenu() {
+    mainMenuSections.forEach(section => {
+      if (section) section.hidden = false;
+    });
+
+    trainPanel.hidden = true;
+    unlockPanel.hidden = true;
+    championPanel.hidden = true;
+  }
+
+  function openBoxingPanel(panel) {
+    mainMenuSections.forEach(section => {
+      if (section) section.hidden = true;
+    });
+
+    trainPanel.hidden = panel !== trainPanel;
+    unlockPanel.hidden = panel !== unlockPanel;
+    championPanel.hidden = panel !== championPanel;
+  }
+
+  // FIGHT
+  document.getElementById("fightModeButton")
+    .addEventListener("click", () => {
+      showMainMenu();
+
+      document.querySelector(".boxing-modes")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+  // TRAIN
+  document.getElementById("trainMenuButton")
+    .addEventListener("click", () => {
+      openBoxingPanel(trainPanel);
+    });
+
+  // UNLOCK
+  document.getElementById("unlockMenuButton")
+    .addEventListener("click", () => {
+      openBoxingPanel(unlockPanel);
+    });
+
+  // CHAMPION
+  document.getElementById("championMenuButton")
+    .addEventListener("click", () => {
+      openBoxingPanel(championPanel);
+    });
+
+  // BOTONES PARA VOLVER
+  document.getElementById("backFromTrain")
+    .addEventListener("click", showMainMenu);
+
+  document.getElementById("backFromUnlock")
+    .addEventListener("click", showMainMenu);
+
+  document.getElementById("backFromChampion")
+    .addEventListener("click", showMainMenu);
+
+  // ========================================
+  // SISTEMA DE ENTRENAMIENTO
+  // ========================================
+
+  const boxingSaveKey = "matiasBoxingSave";
+
+  function loadBoxingSave() {
+    try {
+      return JSON.parse(localStorage.getItem(boxingSaveKey)) || {
+        stats: {
+          health: 100,
+          speed: 100,
+          power: 100,
+          defense: 100
+        },
+        unlocked: [],
+        championWins: 0
+      };
+    } catch (error) {
+      return {
+        stats: {
+          health: 100,
+          speed: 100,
+          power: 100,
+          defense: 100
+        },
+        unlocked: [],
+        championWins: 0
+      };
+    }
+  }
+
+  function saveBoxingData() {
+    localStorage.setItem(
+      boxingSaveKey,
+      JSON.stringify(boxingSave)
+    );
+  }
+
+  const boxingSave = loadBoxingSave();
+
+  function getBoxingProfile() {
+    try {
+      return JSON.parse(
+        localStorage.getItem("mm_arcade_profile")
+      ) || {
+        player: "Mafer",
+        level: 1,
+        experience: 0,
+        coins: 0,
+        gamesPlayed: 0,
+        achievements: []
+      };
+    } catch (error) {
+      return {
+        player: "Mafer",
+        level: 1,
+        experience: 0,
+        coins: 0,
+        gamesPlayed: 0,
+        achievements: []
+      };
+    }
+  }
+
+  function updateTrainingDisplay() {
+    document.getElementById("trainingHealth").textContent =
+      boxingSave.stats.health;
+
+    document.getElementById("trainingSpeed").textContent =
+      boxingSave.stats.speed;
+
+    document.getElementById("trainingPower").textContent =
+      boxingSave.stats.power;
+
+    document.getElementById("trainingDefense").textContent =
+      boxingSave.stats.defense;
+
+    const profile = getBoxingProfile();
+
+    document.getElementById("boxingCoins").textContent =
+      profile.coins || 0;
+  }
+
+  document.querySelectorAll("[data-training]").forEach(button => {
+    button.addEventListener("click", () => {
+      const stat = button.dataset.training;
+      const profile = getBoxingProfile();
+
+      const cost = 20;
+
+      if (boxingSave.stats[stat] >= 150) {
+        alert("¡Esta habilidad ya alcanzó su nivel máximo!");
+        return;
+      }
+
+      if ((profile.coins || 0) < cost) {
+        alert("¡No tienes suficientes monedas! Gana combates para conseguir más.");
+        return;
+      }
+
+      profile.coins -= cost;
+      boxingSave.stats[stat] += 5;
+
+      localStorage.setItem(
+        "mm_arcade_profile",
+        JSON.stringify(profile)
+      );
+
+      saveBoxingData();
+      updateTrainingDisplay();
+    });
+  });
+
+  updateTrainingDisplay();
   console.log("🥊 MATÍAS BOXING: MOTOR DE COMBATE CARGADO");
 
 });
