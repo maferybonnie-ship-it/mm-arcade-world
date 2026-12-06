@@ -1,152 +1,796 @@
 
-/* =========================================
+/* ==========================================
    MATÍAS BOXING
-   SISTEMA PRINCIPAL DEL JUEGO
-========================================= */
+   PIXEL FIGHTING ENGINE
+========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ELEMENTOS PRINCIPALES
-  const modeButtons = document.querySelectorAll(".mode-card");
+  // ========================================
+  // ELEMENTOS
+  // ========================================
 
-  // INFORMACIÓN DE LOS MODOS
-  const modes = {
-    campaign: {
-      name: "STORY MODE",
-      description: "20 combates te esperan. Prepárate para convertirte en campeón.",
-      message: "¡Tu historia comienza en la arena!"
-    },
+  const menu = document.getElementById("boxingMenu");
+  const fight = document.getElementById("boxingFight");
 
-    survival: {
-      name: "SURVIVAL MODE",
-      description: "Enfréntate a rivales cada vez más difíciles.",
-      message: "¡Demuestra cuánto puedes resistir!"
-    },
+  const canvas = document.getElementById("boxingCanvas");
+  const ctx = canvas.getContext("2d");
 
-    free: {
-      name: "FREE FIGHT",
-      description: "Entrena y combate sin avanzar en la campaña.",
-      message: "¡La arena está lista!"
+  const playerHealthBar = document.getElementById("playerHealthBar");
+  const enemyHealthBar = document.getElementById("enemyHealthBar");
+
+  const playerHealthText = document.getElementById("playerHealthText");
+  const enemyHealthText = document.getElementById("enemyHealthText");
+
+  const timerElement = document.getElementById("fightTimer");
+  const roundElement = document.getElementById("roundNumber");
+
+  const announcement = document.getElementById("fightAnnouncement");
+  const resultPanel = document.getElementById("fightResult");
+
+  const resultTitle = document.getElementById("fightResultTitle");
+  const resultMessage = document.getElementById("fightResultMessage");
+
+  const enemyNameElement = document.getElementById("enemyName");
+  const modeLabel = document.getElementById("fightModeLabel");
+
+  // ========================================
+  // ESTADO DEL JUEGO
+  // ========================================
+
+  const game = {
+    active: false,
+    mode: "campaign",
+    player: null,
+    enemy: null,
+    round: 1,
+    time: 60,
+    running: false,
+    lastFrame: 0,
+    lastAIAction: 0,
+    animationFrame: null,
+    timerInterval: null,
+    roundInterval: null,
+    keys: {},
+    buttons: {},
+    matchFinished: false
+  };
+
+  const enemies = [
+    { name: "SHADOW", color: "#8d72ff", health: 100, speed: 2.1, power: 9 },
+    { name: "BLAZE", color: "#ff765d", health: 115, speed: 2.6, power: 11 },
+    { name: "TITAN", color: "#67c8ff", health: 150, speed: 1.5, power: 15 },
+    { name: "NOVA", color: "#ff78c9", health: 125, speed: 2.8, power: 12 }
+  ];
+
+  // ========================================
+  // CREAR LUCHADORES
+  // ========================================
+
+  function createFighter(name, x, color, isPlayer) {
+    return {
+      name,
+      x,
+      y: 285,
+      color,
+      isPlayer,
+      health: 100,
+      maxHealth: 100,
+      speed: isPlayer ? 3.5 : 2,
+      facing: isPlayer ? 1 : -1,
+      attacking: false,
+      blocking: false,
+      dodging: false,
+      actionTimer: 0,
+      attackCooldown: 0,
+      hitFlash: 0,
+      velocityX: 0,
+      frame: 0
+    };
+  }
+
+  // ========================================
+  // INICIAR PARTIDA
+  // ========================================
+
+  function startFight(mode) {
+    game.mode = mode;
+    game.round = 1;
+    game.time = 60;
+    game.active = true;
+    game.matchFinished = false;
+
+    const enemyIndex = Math.floor(Math.random() * enemies.length);
+    const selectedEnemy = enemies[enemyIndex];
+
+    game.player = createFighter(
+      "MAFER",
+      250,
+      "#ff78c9",
+      true
+    );
+
+    game.enemy = createFighter(
+      selectedEnemy.name,
+      650,
+      selectedEnemy.color,
+      false
+    );
+
+    game.enemy.maxHealth = selectedEnemy.health;
+    game.enemy.health = selectedEnemy.health;
+    game.enemy.speed = selectedEnemy.speed;
+    game.enemy.power = selectedEnemy.power;
+
+    if (mode === "survival") {
+      game.enemy.maxHealth = 110;
+      game.enemy.health = 110;
     }
-  };
 
-  // PERFIL DEL JUGADOR
-  const defaultProfile = {
-    player: "Mafer",
-    level: 1,
-    experience: 0,
-    coins: 0,
-    gamesPlayed: 0,
-    achievements: []
-  };
+    if (mode === "free") {
+      game.enemy.maxHealth = 100;
+      game.enemy.health = 100;
+    }
 
-  function getProfile() {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("mm_arcade_profile")
+    menu.hidden = true;
+    fight.hidden = false;
+    resultPanel.hidden = true;
+
+    enemyNameElement.textContent = selectedEnemy.name;
+    modeLabel.textContent = mode.toUpperCase() + " MODE";
+
+    roundElement.textContent = game.round;
+
+    updateHUD();
+
+    announcement.textContent = "ROUND 1";
+    announcement.classList.remove("announcement-hidden");
+
+    setTimeout(() => {
+      announcement.classList.add("announcement-hidden");
+    }, 1500);
+
+    game.lastFrame = 0;
+    game.running = true;
+
+    cancelAnimationFrame(game.animationFrame);
+    game.animationFrame = requestAnimationFrame(gameLoop);
+
+    startTimer();
+  }
+
+  // ========================================
+  // BARRAS DE VIDA
+  // ========================================
+
+  function updateHUD() {
+    if (!game.player || !game.enemy) return;
+
+    const playerPercent =
+      (game.player.health / game.player.maxHealth) * 100;
+
+    const enemyPercent =
+      (game.enemy.health / game.enemy.maxHealth) * 100;
+
+    playerHealthBar.style.width = playerPercent + "%";
+    enemyHealthBar.style.width = enemyPercent + "%";
+
+    playerHealthText.textContent =
+      `${Math.ceil(game.player.health)} / ${game.player.maxHealth}`;
+
+    enemyHealthText.textContent =
+      `${Math.ceil(game.enemy.health)} / ${game.enemy.maxHealth}`;
+  }
+
+  // ========================================
+  // TEMPORIZADOR Y RONDAS
+  // ========================================
+
+  function startTimer() {
+    clearInterval(game.timerInterval);
+
+    timerElement.textContent = game.time;
+
+    game.timerInterval = setInterval(() => {
+      if (!game.active || game.matchFinished) return;
+
+      game.time--;
+      timerElement.textContent = game.time;
+
+      if (game.time <= 0) {
+        endRound();
+      }
+    }, 1000);
+  }
+
+  function endRound() {
+    if (!game.active || game.matchFinished) return;
+
+    clearInterval(game.timerInterval);
+
+    if (game.player.health > game.enemy.health) {
+      finishFight(true);
+      return;
+    }
+
+    if (game.enemy.health > game.player.health) {
+      finishFight(false);
+      return;
+    }
+
+    if (game.round < 3) {
+      game.round++;
+      game.time = 60;
+
+      game.player.health = Math.min(
+        game.player.maxHealth,
+        game.player.health + 15
       );
 
-      if (saved && typeof saved === "object") {
-        return { ...defaultProfile, ...saved };
+      game.enemy.health = Math.min(
+        game.enemy.maxHealth,
+        game.enemy.health + 15
+      );
+
+      roundElement.textContent = game.round;
+      announcement.textContent = "ROUND " + game.round;
+      announcement.classList.remove("announcement-hidden");
+
+      updateHUD();
+
+      setTimeout(() => {
+        if (!game.active) return;
+        announcement.classList.add("announcement-hidden");
+        startTimer();
+      }, 1800);
+
+    } else {
+      finishFight(
+        game.player.health >= game.enemy.health
+      );
+    }
+  }
+
+  // ========================================
+  // MOVIMIENTO DEL JUGADOR
+  // ========================================
+
+  function updatePlayer(delta) {
+    const player = game.player;
+    if (!player || !game.active) return;
+
+    const movement = player.speed * delta / 16.67;
+
+    if (game.keys["a"] || game.keys["arrowleft"] ||
+        game.buttons.left) {
+      player.x -= movement;
+    }
+
+    if (game.keys["d"] || game.keys["arrowright"] ||
+        game.buttons.right) {
+      player.x += movement;
+    }
+
+    player.x = Math.max(75, Math.min(405, player.x));
+
+    player.blocking =
+      !!game.keys["l"] || !!game.buttons.block;
+
+    if (player.actionTimer > 0) {
+      player.actionTimer -= delta;
+    } else {
+      player.attacking = false;
+      player.dodging = false;
+    }
+
+    if (player.attackCooldown > 0) {
+      player.attackCooldown -= delta;
+    }
+
+    if (player.hitFlash > 0) {
+      player.hitFlash -= delta;
+    }
+
+    player.facing = player.x < game.enemy.x ? 1 : -1;
+  }
+
+  // ========================================
+  // INTELIGENCIA ARTIFICIAL
+  // ========================================
+
+  function updateEnemy(delta) {
+    const enemy = game.enemy;
+    const player = game.player;
+
+    if (!enemy || !player || !game.active) return;
+
+    const distance = Math.abs(player.x - enemy.x);
+    const movement = enemy.speed * delta / 16.67;
+
+    enemy.facing = enemy.x > player.x ? -1 : 1;
+
+    if (enemy.actionTimer > 0) {
+      enemy.actionTimer -= delta;
+    } else {
+      enemy.attacking = false;
+      enemy.blocking = false;
+    }
+
+    if (enemy.attackCooldown > 0) {
+      enemy.attackCooldown -= delta;
+    }
+
+    if (enemy.hitFlash > 0) {
+      enemy.hitFlash -= delta;
+    }
+
+    if (distance > 145) {
+      enemy.x -= movement * enemy.facing;
+    } else if (distance < 95) {
+      enemy.x += movement * 0.5 * enemy.facing;
+    }
+
+    enemy.x = Math.max(495, Math.min(825, enemy.x));
+
+    const now = performance.now();
+
+    if (now - game.lastAIAction > 1050 + Math.random() * 650) {
+      game.lastAIAction = now;
+
+      if (distance < 150 && enemy.attackCooldown <= 0) {
+        if (Math.random() < 0.25) {
+          enemy.blocking = true;
+          enemy.actionTimer = 550;
+        } else {
+          enemyPunch();
+        }
       }
+    }
+  }
+
+  // ========================================
+  // GOLPES DEL JUGADOR
+  // ========================================
+
+  function playerPunch(strong = false) {
+    const player = game.player;
+    const enemy = game.enemy;
+
+    if (!game.active || !player || !enemy) return;
+    if (player.attackCooldown > 0) return;
+    if (player.blocking || player.dodging) return;
+
+    player.attacking = true;
+    player.actionTimer = strong ? 380 : 220;
+    player.attackCooldown = strong ? 750 : 350;
+
+    const distance = Math.abs(player.x - enemy.x);
+
+    if (distance < (strong ? 155 : 125)) {
+      if (enemy.blocking) {
+        enemy.health -= strong ? 3 : 1;
+      } else {
+        enemy.health -= strong ? 17 : 9;
+      }
+
+      enemy.hitFlash = 160;
+      enemy.x += player.facing * (strong ? 17 : 8);
+
+      updateHUD();
+
+      if (enemy.health <= 0) {
+        enemy.health = 0;
+        updateHUD();
+        finishFight(true);
+      }
+    }
+  }
+
+  // ========================================
+  // GOLPE DEL RIVAL
+  // ========================================
+
+  function enemyPunch() {
+    const enemy = game.enemy;
+    const player = game.player;
+
+    if (!game.active || !enemy || !player) return;
+
+    enemy.attacking = true;
+    enemy.actionTimer = 300;
+    enemy.attackCooldown = 1000;
+
+    const distance = Math.abs(player.x - enemy.x);
+
+    if (distance < 135) {
+      if (player.dodging) return;
+
+      if (player.blocking) {
+        player.health -= 2;
+      } else {
+        player.health -= enemy.power || 9;
+      }
+
+      player.hitFlash = 180;
+
+      updateHUD();
+
+      if (player.health <= 0) {
+        player.health = 0;
+        updateHUD();
+        finishFight(false);
+      }
+    }
+  }
+
+  // ========================================
+  // ESQUIVAR
+  // ========================================
+
+  function dodgePlayer() {
+    const player = game.player;
+
+    if (!game.active || !player) return;
+    if (player.dodging || player.attackCooldown > 0) return;
+
+    player.dodging = true;
+    player.actionTimer = 350;
+    player.attackCooldown = 500;
+
+    player.x += player.facing * -45;
+    player.x = Math.max(75, Math.min(405, player.x));
+  }
+
+  // ========================================
+  // DIBUJAR PERSONAJES PIXEL ART
+  // ========================================
+
+  function drawFighter(fighter) {
+    const x = Math.round(fighter.x);
+    const y = fighter.y;
+
+    const facing = fighter.facing;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (facing === -1) {
+      ctx.scale(-1, 1);
+    }
+
+    const flash = fighter.hitFlash > 0;
+
+    const skin = flash ? "#ffffff" : "#f4bd9a";
+    const outfit = flash ? "#ffffff" : fighter.color;
+
+    // SOMBRA
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(-30, 10, 60, 8);
+
+    // PIERNAS
+    ctx.fillStyle = "#24143d";
+    ctx.fillRect(-19, -43, 15, 38);
+    ctx.fillRect(5, -43, 15, 38);
+
+    // ZAPATOS
+    ctx.fillStyle = "#171020";
+    ctx.fillRect(-23, -9, 22, 10);
+    ctx.fillRect(5, -9, 22, 10);
+
+    // CUERPO
+    ctx.fillStyle = outfit;
+    ctx.fillRect(-22, -100, 44, 55);
+
+    // CINTURÓN
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-21, -50, 42, 7);
+
+    // CUELLO
+    ctx.fillStyle = skin;
+    ctx.fillRect(-8, -111, 16, 13);
+
+    // CABEZA
+    ctx.fillStyle = skin;
+    ctx.fillRect(-18, -143, 36, 34);
+
+    // PELO
+    ctx.fillStyle = flash ? "#ffffff" : "#291447";
+    ctx.fillRect(-20, -149, 40, 13);
+    ctx.fillRect(-20, -139, 7, 12);
+
+    // OJOS
+    ctx.fillStyle = "#21152d";
+    ctx.fillRect(5, -132, 5, 5);
+
+    // GUANTES
+    ctx.fillStyle = flash ? "#ffffff" : fighter.color;
+
+    if (fighter.attacking) {
+      ctx.fillRect(19, -105, 36, 18);
+      ctx.fillRect(45, -109, 17, 22);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(48, -106, 9, 6);
+
+    } else if (fighter.blocking) {
+      ctx.fillRect(7, -126, 17, 22);
+      ctx.fillRect(19, -119, 17, 22);
+
+    } else {
+      ctx.fillRect(15, -91, 19, 19);
+      ctx.fillRect(-30, -91, 19, 19);
+    }
+
+    // DETALLES
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(-15, -94, 7, 20);
+
+    ctx.restore();
+  }
+
+  // ========================================
+  // DIBUJAR ARENA
+  // ========================================
+
+  function drawArena() {
+    const width = canvas.width;
+    const height = canvas.height;
+
+    // FONDO
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, "#21113b");
+    gradient.addColorStop(0.65, "#54245f");
+    gradient.addColorStop(1, "#130d20");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    // LUCES
+    for (let i = 0; i < 6; i++) {
+      const lightX = 75 + i * 150;
+
+      ctx.fillStyle = "rgba(255,120,201,0.13)";
+      ctx.beginPath();
+      ctx.moveTo(lightX - 15, 0);
+      ctx.lineTo(lightX + 75, 290);
+      ctx.lineTo(lightX + 15, 290);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ffc2e7";
+      ctx.fillRect(lightX, 10, 9, 9);
+    }
+
+    // PÚBLICO
+    for (let i = 0; i < 60; i++) {
+      const crowdX = (i * 53) % width;
+      const crowdY = 125 + (i % 4) * 14;
+
+      ctx.fillStyle = i % 2 === 0 ? "#a77bff" : "#ff78c9";
+      ctx.fillRect(crowdX, crowdY, 7, 9);
+    }
+
+    // CUERDAS DEL RING
+    ctx.fillStyle = "#f6b6e6";
+
+    [225, 265, 305].forEach(y => {
+      ctx.fillRect(0, y, width, 4);
+    });
+
+    // SUELO
+    ctx.fillStyle = "#301943";
+    ctx.fillRect(0, 310, width, 120);
+
+    ctx.fillStyle = "#a77bff";
+    ctx.fillRect(0, 310, width, 5);
+
+    // BALDOSAS
+    for (let x = 0; x < width; x += 75) {
+      ctx.fillStyle = "rgba(255,255,255,0.04)";
+      ctx.fillRect(x, 315, 2, 115);
+    }
+
+    // CENTRO
+    ctx.fillStyle = "rgba(255,120,201,0.08)";
+    ctx.fillRect(390, 320, 120, 70);
+
+    // DECORACIÓN
+    ctx.fillStyle = "#ffc2e7";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("M&M BOXING CHAMPIONSHIP", 450, 55);
+  }
+
+  // ========================================
+  // BUCLE PRINCIPAL
+  // ========================================
+
+  function gameLoop(timestamp) {
+    if (!game.running) return;
+
+    const delta = Math.min(
+      timestamp - (game.lastFrame || timestamp),
+      40
+    );
+
+    game.lastFrame = timestamp;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawArena();
+
+    updatePlayer(delta);
+    updateEnemy(delta);
+
+    drawFighter(game.player);
+    drawFighter(game.enemy);
+
+    game.animationFrame = requestAnimationFrame(gameLoop);
+  }
+
+  // ========================================
+  // TERMINAR COMBATE
+  // ========================================
+
+  function finishFight(playerWon) {
+    if (game.matchFinished) return;
+
+    game.matchFinished = true;
+    game.active = false;
+    game.running = false;
+
+    clearInterval(game.timerInterval);
+
+    cancelAnimationFrame(game.animationFrame);
+
+    resultPanel.hidden = false;
+
+    if (playerWon) {
+      resultTitle.textContent = "🏆 VICTORIA";
+      resultMessage.textContent =
+        "¡Increíble combate! Has conquistado la arena.";
+
+      saveReward();
+
+    } else {
+      resultTitle.textContent = "💜 FIN DEL COMBATE";
+      resultMessage.textContent =
+        "¡No te rindas! Entrena y vuelve a intentarlo.";
+    }
+  }
+
+  // ========================================
+  // RECOMPENSAS
+  // ========================================
+
+  function saveReward() {
+    try {
+      const profile = JSON.parse(
+        localStorage.getItem("mm_arcade_profile")
+      ) || {
+        player: "Mafer",
+        level: 1,
+        experience: 0,
+        coins: 0,
+        gamesPlayed: 0,
+        achievements: []
+      };
+
+      profile.coins = (Number(profile.coins) || 0) + 25;
+      profile.experience =
+        (Number(profile.experience) || 0) + 30;
+
+      profile.gamesPlayed =
+        (Number(profile.gamesPlayed) || 0) + 1;
+
+      localStorage.setItem(
+        "mm_arcade_profile",
+        JSON.stringify(profile)
+      );
+
     } catch (error) {
-      console.warn("No se pudo cargar el perfil:", error);
+      console.warn("No se pudieron guardar las recompensas:", error);
     }
-
-    return { ...defaultProfile };
   }
 
-  // GUARDAR EL MODO SELECCIONADO
-  function selectMode(mode) {
-    const selectedMode = modes[mode];
+  // ========================================
+  // CONTROLES DE TECLADO
+  // ========================================
 
-    if (!selectedMode) return;
+  document.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
 
-    const profile = getProfile();
-
-    const gameData = {
-      mode: mode,
-      modeName: selectedMode.name,
-      player: profile.player,
-      selectedAt: Date.now()
-    };
-
-    localStorage.setItem(
-      "mm_boxing_session",
-      JSON.stringify(gameData)
-    );
-
-    // PREPARAR EL MENSAJE DEL MODO
-    showModeMessage(selectedMode);
-  }
-
-  // MENSAJE DE CONFIRMACIÓN
-  function showModeMessage(mode) {
-
-    const oldMessage = document.querySelector(
-      ".boxing-mode-message"
-    );
-
-    if (oldMessage) {
-      oldMessage.remove();
+    if ([" ", "arrowleft", "arrowright"].includes(key)) {
+      event.preventDefault();
     }
 
-    const message = document.createElement("div");
+    game.keys[key] = true;
 
-    message.className = "boxing-mode-message";
+    if (event.repeat || !game.active) return;
 
-    message.innerHTML = `
-      <div class="boxing-message-content">
-        <span class="boxing-message-icon">🥊</span>
-        <h3>${mode.name}</h3>
-        <p>${mode.description}</p>
-        <strong>${mode.message}</strong>
-        <button class="boxing-message-close">
-          ¡ENTENDIDO!
-        </button>
-      </div>
-    `;
+    if (key === "j") playerPunch(false);
+    if (key === "k") playerPunch(true);
+    if (key === " ") dodgePlayer();
+  });
 
-    document.body.appendChild(message);
+  document.addEventListener("keyup", event => {
+    game.keys[event.key.toLowerCase()] = false;
+  });
 
-    const closeButton = message.querySelector(
-      ".boxing-message-close"
-    );
+  // ========================================
+  // BOTONES EN PANTALLA
+  // ========================================
 
-    closeButton.addEventListener("click", () => {
-      message.remove();
+  function holdButton(id, action) {
+    const button = document.getElementById(id);
+    if (!button) return;
+
+    button.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      game.buttons[action] = true;
+
+      if (action === "quickPunch") playerPunch(false);
+      if (action === "strongPunch") playerPunch(true);
+      if (action === "dodge") dodgePlayer();
     });
 
-    message.addEventListener("click", (event) => {
-      if (event.target === message) {
-        message.remove();
-      }
+    ["pointerup", "pointerleave", "pointercancel"].forEach(type => {
+      button.addEventListener(type, () => {
+        game.buttons[action] = false;
+      });
     });
   }
 
-  // ACTIVAR LOS BOTONES
-  modeButtons.forEach(button => {
+  holdButton("leftButton", "left");
+  holdButton("rightButton", "right");
+  holdButton("quickPunchButton", "quickPunch");
+  holdButton("strongPunchButton", "strongPunch");
+  holdButton("blockButton", "block");
+  holdButton("dodgeButton", "dodge");
 
+  // ========================================
+  // SELECCIÓN DE MODOS
+  // ========================================
+
+  document.querySelectorAll(".mode-card").forEach(button => {
     button.addEventListener("click", () => {
+      startFight(button.dataset.mode);
+    });
+  });
 
-      const selectedMode = button.dataset.mode;
+  // ========================================
+  // SALIR Y VOLVER A JUGAR
+  // ========================================
 
-      selectMode(selectedMode);
+  document.getElementById("exitFightButton")
+    .addEventListener("click", () => {
+      game.active = false;
+      game.running = false;
 
+      clearInterval(game.timerInterval);
+      cancelAnimationFrame(game.animationFrame);
+
+      fight.hidden = true;
+      menu.hidden = false;
     });
 
-  });
+  document.getElementById("fightMenuButton")
+    .addEventListener("click", () => {
+      game.active = false;
+      game.running = false;
 
-  // ANIMACIÓN DE ENTRADA
-  const sections = document.querySelectorAll(
-    ".boxing-intro, .boxing-arena-preview, .boxing-modes, .boxing-features"
-  );
+      clearInterval(game.timerInterval);
+      cancelAnimationFrame(game.animationFrame);
 
-  sections.forEach((section, index) => {
-    section.style.animation = "pixelAppear 0.6s ease both";
-    section.style.animationDelay = `${index * 0.12}s`;
-  });
+      fight.hidden = true;
+      menu.hidden = false;
+    });
 
-  console.log("🥊 MATÍAS BOXING preparado correctamente.");
+  document.getElementById("rematchButton")
+    .addEventListener("click", () => {
+      startFight(game.mode);
+    });
+
+  console.log("🥊 MATÍAS BOXING: MOTOR DE COMBATE CARGADO");
 
 });
