@@ -67,27 +67,44 @@ document.addEventListener("DOMContentLoaded", () => {
   // CREAR LUCHADORES
   // ========================================
 
-  function createFighter(name, x, color, isPlayer) {
-    return {
-      name,
-      x,
-      y: 285,
-      color,
-      isPlayer,
-      health: 100,
-      maxHealth: 100,
-      speed: isPlayer ? 3.5 : 2,
-      facing: isPlayer ? 1 : -1,
-      attacking: false,
-      blocking: false,
-      dodging: false,
-      actionTimer: 0,
-      attackCooldown: 0,
-      hitFlash: 0,
-      velocityX: 0,
-      frame: 0
-    };
-  }
+  
+function createFighter(name, x, color, isPlayer) {
+  const stats = isPlayer
+    ? boxingSave.stats
+    : null;
+
+  const maxHealth = isPlayer
+    ? stats.health
+    : 100;
+
+  return {
+    name,
+    x,
+    y: 285,
+    color,
+    isPlayer,
+    health: maxHealth,
+    maxHealth,
+    speed: isPlayer
+      ? 3.5 * (stats.speed / 100)
+      : 2,
+    power: isPlayer
+      ? 10 * (stats.power / 100)
+      : 9,
+    defense: isPlayer
+      ? stats.defense / 100
+      : 1,
+    facing: isPlayer ? 1 : -1,
+    attacking: false,
+    blocking: false,
+    dodging: false,
+    actionTimer: 0,
+    attackCooldown: 0,
+    hitFlash: 0,
+    velocityX: 0,
+    frame: 0
+  };
+}
 
   // ========================================
   // INICIAR PARTIDA
@@ -378,7 +395,9 @@ function updateEnemy(delta) {
       if (enemy.blocking) {
         enemy.health -= strong ? 3 : 1;
       } else {
-        enemy.health -= strong ? 17 : 9;
+        enemy.health -= Math.round(
+      (strong ? 17 : 9) * (boxingSave.stats.power / 100)
+      );
       }
 
       enemy.hitFlash = 160;
@@ -414,10 +433,11 @@ function updateEnemy(delta) {
       if (player.dodging) return;
 
       if (player.blocking) {
-        player.health -= 2;
-      } else {
-        player.health -= enemy.power || 9;
-      }
+  player.health -= Math.max(
+    1,
+    Math.round(2 / player.defense)
+  );
+}
 
       player.hitFlash = 180;
 
