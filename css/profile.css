@@ -1,0 +1,318 @@
+
+/* =========================================
+   M&M ARCADE WORLD
+   PLAYER PROFILE
+========================================= */
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, #542568 0%, transparent 45%),
+    #10091e;
+}
+
+.profile-page {
+  width: min(1050px, 92%);
+  min-height: 100vh;
+  margin: auto;
+  padding: 35px 0 25px;
+}
+
+.profile-header {
+  text-align: center;
+  position: relative;
+  padding: 35px 0 45px;
+}
+
+.back-button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 12px 15px;
+  border: 1px solid #ff78c955;
+  border-radius: 9px;
+  color: var(--pink-light);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  transition: 0.25s;
+}
+
+.back-button:hover {
+  background: var(--pink);
+  color: var(--background);
+  transform: translateX(-4px);
+}
+
+.profile-header h1 {
+  font-family: var(--font-pixel);
+  font-size: clamp(17px, 4vw, 30px);
+  color: var(--pink);
+  text-shadow: 0 0 18px #ff78c977;
+}
+
+.profile-header p {
+  margin-top: 13px;
+  color: var(--muted);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+/* PROFILE CARD */
+
+.profile-card {
+  max-width: 650px;
+  margin: 0 auto 55px;
+  padding: 40px 30px;
+  text-align: center;
+  border: 1px solid #ff9bd655;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, #ff78c91b, transparent 60%),
+    #211433;
+  box-shadow: 0 15px 45px #00000040;
+}
+
+.avatar {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pink);
+  border-radius: 25px;
+  background: linear-gradient(145deg, #63336e, #291447);
+  box-shadow:
+    0 0 25px #ff78c955,
+    inset 0 0 25px #a77bff33;
+}
+
+.avatar span {
+  font-size: 55px;
+  color: var(--pink-light);
+  animation: glow 3s infinite;
+}
+
+.profile-card h2 {
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  color: var(--white);
+}
+
+.player-rank {
+  margin-top: 12px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--pink);
+  letter-spacing: 2px;
+}
+
+.level-display {
+  margin: 30px auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.level-display span {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.level-display strong {
+  font-family: var(--font-pixel);
+  font-size: 32px;
+  color: #c49aff;
+  text-shadow: 0 0 18px #a77bff99;
+}
+
+/* EXPERIENCE */
+
+.experience-section {
+  max-width: 430px;
+  margin: auto;
+  text-align: left;
+}
+
+.experience-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.experience-bar {
+  height: 13px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff15;
+  border: 1px solid #ffffff20;
+}
+
+#experienceFill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff78c9, #a77bff);
+  box-shadow: 0 0 15px #ff78c988;
+  transition: width 0.7s ease;
+}
+
+/* STATISTICS */
+
+.statistics,
+.achievements-section {
+  margin-top: 45px;
+}
+
+.statistics h2,
+.achievements-section h2 {
+  margin-bottom: 24px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--pink-light);
+  letter-spacing: 1px;
+}
+
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.stat-card {
+  min-height: 160px;
+  padding: 25px 15px;
+  text-align: center;
+  border: 1px solid #a77bff44;
+  border-radius: 15px;
+  background: #241638;
+  transition: 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--pink);
+  box-shadow: 0 10px 25px #ff78c922;
+}
+
+.stat-card span {
+  font-size: 30px;
+}
+
+.stat-card p {
+  margin: 14px 0 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  font-family: var(--font-pixel);
+  font-size: 21px;
+  color: var(--pink);
+}
+
+/* ACHIEVEMENTS */
+
+.achievements-section {
+  padding: 30px;
+  border: 1px solid #ffffff1c;
+  border-radius: 18px;
+  background: #211433;
+}
+
+.achievements-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.empty-achievements {
+  grid-column: 1 / -1;
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.achievement-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  border: 1px solid #ff78c933;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.achievement-icon {
+  font-size: 30px;
+}
+
+.achievement-info h3 {
+  font-size: 13px;
+  color: var(--pink-light);
+}
+
+.achievement-info p {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.profile-footer {
+  padding: 45px 10px 15px;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--pink);
+  letter-spacing: 1px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+  .profile-page {
+    padding-top: 25px;
+  }
+
+  .profile-header {
+    padding-top: 65px;
+  }
+
+  .back-button {
+    font-size: 7px;
+  }
+
+  .profile-card {
+    padding: 30px 18px;
+  }
+
+  .statistics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    min-height: 130px;
+  }
+
+  .achievements-list {
+    grid-template-columns: 1fr;
+  }
+
+  .experience-label {
+    font-size: 7px;
+  }
+
+  .profile-footer {
+    font-size: 7px;
+    line-height: 2;
+  }
+}
