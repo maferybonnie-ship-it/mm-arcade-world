@@ -1195,3 +1195,197 @@
   cursor: not-allowed;
   filter: grayscale(0.3);
 }
+
+/* =========================================
+   K.O. CINEMATOGRÁFICO - MATÍAS BOXING
+========================================= */
+
+.ko-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .2), transparent 55%),
+    rgba(10, 4, 22, .88);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ko-overlay[hidden] {
+  display: none !important;
+}
+
+.ko-overlay.ko-show {
+  animation: koScreenAppear .35s ease forwards;
+}
+
+.ko-caption {
+  z-index: 2;
+  margin: 0 0 5px;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2vw, 18px);
+  letter-spacing: 5px;
+  text-shadow: 0 0 15px #ff78c9;
+  animation: koCaption .5s ease both;
+}
+
+.ko-title {
+  z-index: 2;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: clamp(65px, 17vw, 150px);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -8px;
+  -webkit-text-stroke: 3px #ff78c9;
+  text-shadow:
+    6px 6px 0 #7b258e,
+    0 0 15px #ff78c9,
+    0 0 45px #ff4da6;
+  transform: scale(2) rotate(-9deg);
+}
+
+.ko-show .ko-title {
+  animation: koTitleImpact .75s cubic-bezier(.15, .8, .2, 1.3) forwards;
+}
+
+.ko-subtitle {
+  z-index: 2;
+  margin: 15px 0 0;
+  color: #ffc2e7;
+  font-family: var(--font-pixel);
+  font-size: clamp(8px, 1.5vw, 12px);
+  letter-spacing: 3px;
+  text-align: center;
+  animation: koCaption .8s .2s both;
+}
+
+.ko-burst {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 25px #ff78c9,
+    0 0 60px #a77bff;
+  opacity: 0;
+}
+
+.ko-show .ko-burst {
+  animation: koBurst 1.1s ease-out forwards;
+}
+
+.ko-win .ko-title {
+  color: #fff;
+  -webkit-text-stroke-color: #ff78c9;
+}
+
+.ko-lose .ko-title {
+  color: #e5dcff;
+  -webkit-text-stroke-color: #a77bff;
+  text-shadow:
+    6px 6px 0 #382269,
+    0 0 18px #a77bff,
+    0 0 45px #7044d9;
+}
+
+.ko-lose .ko-caption {
+  text-shadow: 0 0 15px #a77bff;
+}
+
+.ko-lose .ko-subtitle {
+  color: #cbbaff;
+}
+
+.ko-shake {
+  animation: koArenaShake .45s ease-in-out;
+}
+
+@keyframes koScreenAppear {
+  0% {
+    opacity: 0;
+    background-color: #fff;
+  }
+  25% {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, .35);
+  }
+  100% {
+    opacity: 1;
+    background-color: rgba(10, 4, 22, .88);
+  }
+}
+
+@keyframes koTitleImpact {
+  0% {
+    transform: scale(2.5) rotate(-15deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(.85) rotate(5deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1) rotate(-5deg);
+    opacity: 1;
+  }
+}
+
+@keyframes koCaption {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes koBurst {
+  0% {
+    opacity: 1;
+    transform: scale(.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(18);
+  }
+}
+
+@keyframes koArenaShake {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-7px, 3px);
+  }
+  40% {
+    transform: translate(7px, -3px);
+  }
+  60% {
+    transform: translate(-5px, -2px);
+  }
+  80% {
+    transform: translate(5px, 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ko-overlay *,
+  .ko-overlay,
+  .ko-shake {
+    animation-duration: .01ms !important;
+  }
+}
