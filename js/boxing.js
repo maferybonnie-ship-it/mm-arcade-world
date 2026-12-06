@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
     keys: {},
     buttons: {},
     matchFinished: false
+     survivalWave: 1,
   };
 
   
@@ -132,8 +133,10 @@ function createFighter(name, x, color, isPlayer) {
     health: maxHealth,
     maxHealth,
     speed: isPlayer
-      ? 3.5 * (stats.speed / 100)
-      : 2,
+  ? 3.5 *
+    (stats.speed / 100) *
+    (boxingSave.unlocked.includes("lightningSpeed") ? 1.2 : 1)
+  : 2,
     power: isPlayer
       ? 10 * (stats.power / 100)
       : 9,
@@ -156,8 +159,11 @@ function createFighter(name, x, color, isPlayer) {
   // INICIAR PARTIDA
   // ========================================
 
-  function startFight(mode) {
+  function startFight(mode, keepSurvivalWave = false) {
     game.mode = mode;
+     if (mode === "survival" && !keepSurvivalWave) {
+  game.survivalWave = 1;
+}
     game.round = 1;
     game.time = 60;
     game.active = true;
@@ -183,12 +189,13 @@ const enemyIndex = Math.floor(
 const selectedEnemy = availableEnemies[enemyIndex];
      
     game.player = createFighter(
-      "MAFER",
-      250,
-      "#ff78c9",
-      true
-    );
-
+  "MAFER",
+  250,
+  boxingSave.unlocked.includes("royalOutfit")
+    ? "#ffd166"
+    : "#ff78c9",
+  true
+);
     game.enemy = createFighter(
       selectedEnemy.name,
       650,
@@ -200,11 +207,26 @@ const selectedEnemy = availableEnemies[enemyIndex];
     game.enemy.health = selectedEnemy.health;
     game.enemy.speed = selectedEnemy.speed;
     game.enemy.power = selectedEnemy.power;
+    game.enemy.defense = selectedEnemy.defense || 1;
 
     if (mode === "survival") {
-      game.enemy.maxHealth = 110;
-      game.enemy.health = 110;
-    }
+  const waveMultiplier = 1 + (game.survivalWave - 1) * 0.12;
+
+  game.enemy.maxHealth = Math.round(
+    selectedEnemy.health * waveMultiplier
+  );
+
+  game.enemy.health = game.enemy.maxHealth;
+
+  game.enemy.speed = selectedEnemy.speed *
+    (1 + (game.survivalWave - 1) * 0.025);
+
+  game.enemy.power = selectedEnemy.power *
+    (1 + (game.survivalWave - 1) * 0.10);
+
+  game.enemy.defense = (selectedEnemy.defense || 1) *
+    (1 + (game.survivalWave - 1) * 0.03);
+}
 
     if (mode === "free") {
       game.enemy.maxHealth = 100;
@@ -216,8 +238,9 @@ const selectedEnemy = availableEnemies[enemyIndex];
     resultPanel.hidden = true;
 
     enemyNameElement.textContent = selectedEnemy.name;
-    modeLabel.textContent = mode.toUpperCase() + " MODE";
-
+    modeLabel.textContent = mode === "survival"
+  ? "SURVIVAL - WAVE " + game.survivalWave
+  : mode.toUpperCase() + " MODE";
     roundElement.textContent = game.round;
 
     updateHUD();
@@ -421,11 +444,21 @@ function updateEnemy(delta) {
   // Decisiones de combate
   const now = performance.now();
 
-  if (now - game.lastAIAction > 800 + Math.random() * 500) {
+  const reactionDelay = Math.max(
+  350,
+  950 - enemy.power * 20
+);
+
+if (now - game.lastAIAction > reactionDelay + Math.random() * 250) {
     game.lastAIAction = now;
 
     if (distance < 155 && enemy.attackCooldown <= 0) {
-      if (Math.random() < 0.20) {
+      const blockChance = Math.min(
+  0.4,
+  0.15 + ((enemy.defense || 1) - 1) * 0.7
+);
+
+if (Math.random() < blockChance) {
         enemy.blocking = true;
         enemy.actionTimer = 550;
       } else {
@@ -454,13 +487,50 @@ function updateEnemy(delta) {
     const distance = Math.abs(player.x - enemy.x);
 
     if (distance < (strong ? 155 : 125)) {
-      if (enemy.blocking) {
-        enemy.health -= strong ? 3 : 1;
-      } else {
-        enemy.health -= Math.round(
-      (strong ? 17 : 9) * (boxingSave.stats.power / 100)
-      );
-      }
+      const gloveBonus = boxingSave.unlocked.includes("goldenGloves")
+  ? 1.15
+  : 1;
+
+const fireBonus = boxingSave.unlocked.includes("firePunch")
+  ? 1.35
+  : 1;
+
+const specialPower = gloveBonus * fireBonus;
+
+const gloveBonus = boxingSave.unlocked.includes("goldenGloves") ? 1.15 : 1;
+const fireBonus = boxingSave.unlocked.includes("firePunch") ? 1.35 : 1;
+const specialPower = gloveBonus * fireBonus;
+
+if (enemy.blocking) {
+  enemy.health -= Math.max(
+    1,
+    Math.round((strong ? 3 : 1) * specialPower / (enemy.defense || 1))
+  );
+} else {
+  enemy.health -= Math.max(
+    1,
+    Math.round(
+      (strong ? 17 : 9) *
+      (boxingSave.stats.power / 100) *
+      specialPower /
+      (enemy.defense || 1)
+    )
+  );
+}
+  enemy.health -= Math.max(
+    1,
+    Math.round((strong ? 3 : 1) / (enemy.defense || 1))
+  );
+} else {
+  enemy.health -= Math.max(
+    1,
+    Math.round(
+      (strong ? 17 : 9) *
+      (boxingSave.stats.power / 100) /
+      (enemy.defense || 1)
+    )
+  );
+}
 
       enemy.hitFlash = 160;
       enemy.x += player.facing * (strong ? 17 : 8);
@@ -745,7 +815,20 @@ function updateEnemy(delta) {
         "¡Increíble combate! Has conquistado la arena.";
 
       saveReward();
+       if (game.mode === "survival") {
+  game.survivalWave++;
+}
 
+if (game.mode === "champion") {
+  boxingSave.championWins = Math.min(
+    20,
+    (boxingSave.championWins || 0) + 1
+  );
+
+  saveBoxingData();
+  updateChampionDisplay();
+}
+       
     } else {
       resultTitle.textContent = "💜 FIN DEL COMBATE";
       resultMessage.textContent =
@@ -881,9 +964,13 @@ function updateEnemy(delta) {
     });
 
   document.getElementById("rematchButton")
-    .addEventListener("click", () => {
+  .addEventListener("click", () => {
+    if (game.mode === "survival") {
+      startFight("survival", true);
+    } else {
       startFight(game.mode);
-    });
+    }
+  });
 
    
   // ========================================
@@ -959,6 +1046,66 @@ function updateEnemy(delta) {
     .addEventListener("click", showMainMenu);
 
   // ========================================
+  // SISTEMA CHAMPION - 20 COMBATES
+  // ========================================
+
+  const championBosses = [
+    { wins: 5, name: "SHADOW KING", health: 160, power: 14, speed: 2.5, color: "#8d72ff" },
+    { wins: 10, name: "BLAZE QUEEN", health: 210, power: 18, speed: 2.8, color: "#ff765d" },
+    { wins: 15, name: "NOVA EMPRESS", health: 260, power: 22, speed: 3, color: "#ff78c9" },
+    { wins: 20, name: "ROYAL CHAMPION", health: 330, power: 27, speed: 3.3, color: "#ffd166" }
+  ];
+
+  function updateChampionDisplay() {
+    const wins = boxingSave.championWins || 0;
+
+    const progress = document.getElementById("championProgress");
+    if (progress) progress.textContent = wins + "/20";
+
+    const startButton = document.getElementById("startChampionButton");
+    if (startButton) {
+      startButton.textContent = wins >= 20
+        ? "CHAMPION COMPLETADO ✓"
+        : "COMENZAR COMBATE " + (wins + 1);
+    }
+
+    document.querySelectorAll("[data-champion-boss]").forEach(card => {
+      const bossWins = Number(card.dataset.championBoss);
+      card.classList.toggle("boss-unlocked", wins >= bossWins);
+    });
+  }
+
+  function startChampionFight() {
+    const wins = boxingSave.championWins || 0;
+
+    if (wins >= 20) {
+      alert("¡Ya conquistaste el campeonato!");
+      return;
+    }
+
+    const boss = championBosses.find(item => item.wins === wins + 1);
+
+    startFight("champion");
+
+    if (boss) {
+      game.enemy.name = boss.name;
+      game.enemy.color = boss.color;
+      game.enemy.maxHealth = boss.health;
+      game.enemy.health = boss.health;
+      game.enemy.power = boss.power;
+      game.enemy.speed = boss.speed;
+
+      enemyNameElement.textContent = boss.name;
+      updateHUD();
+    }
+  }
+
+  document.getElementById("startChampionButton")
+    .addEventListener("click", startChampionFight);
+
+  updateChampionDisplay();
+
+  // ========================================
   // SISTEMA DE ENTRENAMIENTO
   // ========================================
 
@@ -998,6 +1145,7 @@ function updateEnemy(delta) {
   }
 
   const boxingSave = loadBoxingSave();
+updateChampionDisplay();
 
   function getBoxingProfile() {
     try {
@@ -1071,7 +1219,84 @@ function updateEnemy(delta) {
       updateTrainingDisplay();
     });
   });
+  // ========================================
+  // TIENDA DE DESBLOQUEOS
+  // ========================================
 
+  const unlockItems = {
+    goldenGloves: {
+      name: "GOLDEN GLOVES",
+      cost: 100
+    },
+    firePunch: {
+      name: "FIRE PUNCH",
+      cost: 150
+    },
+    lightningSpeed: {
+      name: "LIGHTNING SPEED",
+      cost: 150
+    },
+    royalOutfit: {
+      name: "ROYAL OUTFIT",
+      cost: 200
+    }
+  };
+
+  boxingSave.unlocked = boxingSave.unlocked || [];
+
+  function updateUnlockDisplay() {
+    const profile = getBoxingProfile();
+
+    document.getElementById("boxingCoins").textContent =
+      profile.coins || 0;
+
+    document.querySelectorAll("[data-unlock]").forEach(button => {
+      const item = unlockItems[button.dataset.unlock];
+
+      if (!item) return;
+
+      const owned = boxingSave.unlocked.includes(
+        button.dataset.unlock
+      );
+
+      button.textContent = owned
+        ? "DESBLOQUEADO ✓"
+        : "COMPRAR · " + item.cost + " MONEDAS";
+
+      button.disabled = owned;
+    });
+  }
+
+  document.querySelectorAll("[data-unlock]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.unlock;
+      const item = unlockItems[id];
+      const profile = getBoxingProfile();
+
+      if (!item || boxingSave.unlocked.includes(id)) return;
+
+      if ((profile.coins || 0) < item.cost) {
+        alert("¡No tienes suficientes monedas!");
+        return;
+      }
+
+      profile.coins -= item.cost;
+      boxingSave.unlocked.push(id);
+
+      localStorage.setItem(
+        "mm_arcade_profile",
+        JSON.stringify(profile)
+      );
+
+      saveBoxingData();
+      updateUnlockDisplay();
+      updateTrainingDisplay();
+
+      alert("¡Has desbloqueado " + item.name + "!");
+    });
+  });
+
+  updateUnlockDisplay();
   updateTrainingDisplay();
   console.log("🥊 MATÍAS BOXING: MOTOR DE COMBATE CARGADO");
 
