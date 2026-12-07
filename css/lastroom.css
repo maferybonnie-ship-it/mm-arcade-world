@@ -717,3 +717,165 @@ footer {
     gap: 3px !important;
   }
 }
+/* ===== AJUSTE: TODO EL JUEGO EN UNA SOLA PANTALLA ===== */
+
+@media (min-width: 901px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .dungeon-game {
+    width: 98%;
+    height: 100vh;
+    max-width: 1600px;
+    padding: 7px 0;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  .game-header {
+    flex-shrink: 0;
+    padding: 8px 15px;
+    margin: 0;
+  }
+
+  .game-layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 190px minmax(0, 1fr) 190px;
+    gap: 10px;
+  }
+
+  .side-panel {
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  .side-panel h2 {
+    margin-bottom: 7px;
+    font-size: 15px;
+  }
+
+  .character-avatar {
+    width: 55px;
+    height: 55px;
+    margin: 5px auto;
+    font-size: 32px;
+  }
+
+  .character-panel h3 {
+    margin: 5px 0;
+    font-size: 15px;
+  }
+
+  .character-panel > p {
+    margin: 6px 0 3px;
+  }
+
+  .character-stats {
+    margin-top: 8px;
+    padding-top: 5px;
+  }
+
+  .character-stats p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+
+  .dungeon-center {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .dungeon-topbar {
+    flex-shrink: 0;
+    padding: 7px 10px;
+  }
+
+  .dungeon-map {
+    flex: 1;
+    min-height: 0;
+    height: 0;
+  }
+
+  .dungeon-message {
+    flex-shrink: 0;
+    min-height: 35px;
+    padding: 7px 10px;
+  }
+
+  .movement-controls {
+    flex-shrink: 0;
+    gap: 3px;
+  }
+
+  .movement-controls button {
+    min-width: 42px;
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+
+  .inventory-grid {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .inventory-slot {
+    min-height: 43px;
+    font-size: 19px;
+  }
+
+  .mini-map {
+    min-height: 55px;
+    margin-bottom: 8px;
+  }
+
+  .game-log {
+    max-height: 90px;
+  }
+
+  .bottom-panels {
+    flex-shrink: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .bottom-panel {
+    min-height: 75px;
+    padding: 8px 12px;
+  }
+
+  .bottom-panel h2 {
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  .bottom-panel p {
+    margin: 4px 0;
+    font-size: 14px;
+  }
+
+  .bottom-panel button {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  footer {
+    display: none;
+  }
+}
+
+/* En pantallas pequeñas se conserva el desplazamiento normal */
+@media (max-width: 900px) {
+  html,
+  body {
+    overflow-y: auto;
+  }
+}
