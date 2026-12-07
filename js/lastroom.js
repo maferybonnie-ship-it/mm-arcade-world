@@ -812,6 +812,92 @@ const puzzleGenerators = [
       hint: "Multiplica por tres y resta el número original."
     };
   }
+  
+  ,
+  function () {
+    const symbols = ["◆", "●", "▲", "★", "■"];
+    const values = {};
+
+    symbols.forEach(symbol => {
+      values[symbol] = Math.floor(Math.random() * 8) + 2;
+    });
+
+    const selected = symbols.slice(0, 3);
+    const a = selected[0];
+    const b = selected[1];
+    const c = selected[2];
+
+    const answer = values[a] + values[b] * values[c];
+
+    return {
+      name: "EL TEMPLO DE LOS SÍMBOLOS",
+      category: "CÓDIGOS",
+      question:
+        `${a} = ${values[a]}, ${b} = ${values[b]}, ${c} = ${values[c]}. ¿Cuánto vale ${a} + ${b} × ${c}?`,
+      answer: String(answer),
+      hint: "Recuerda respetar el orden de las operaciones: primero multiplicar."
+    };
+  }
+
+  ,
+  function () {
+    const a = Math.floor(Math.random() * 6) + 2;
+    const b = Math.floor(Math.random() * 6) + 2;
+    const c = a + b;
+
+    const answer = `${a}${b}${c}`;
+
+    return {
+      name: "LA CONTRASEÑA DEL ARCHIVISTA",
+      category: "ESCAPE ROOM",
+      question:
+        `Hay tres símbolos en una puerta. Primera cifra: ${a}. Segunda cifra: ${b}. La tercera cifra es la suma de las dos anteriores. ¿Cuál es la contraseña de tres cifras?`,
+      answer,
+      hint: `La última cifra debe ser ${a} + ${b}. Escribe las tres cifras en orden.`
+    };
+  }
+
+  ,
+  function () {
+    const first = Math.floor(Math.random() * 8) + 2;
+    const second = Math.floor(Math.random() * 8) + 2;
+    const third = first + second;
+
+    const stages = [
+      {
+        question: `PRIMER SELLO: La inscripción muestra ${first} cristales y ${second} más. ¿Cuántos hay en total?`,
+        answer: String(third),
+        options: [
+          String(third),
+          String(third + 2),
+          String(third - 1),
+          String(third + 4)
+        ].sort(() => Math.random() - 0.5)
+      },
+      {
+        question: `SEGUNDO SELLO: Multiplica el resultado anterior (${third}) por 2. ¿Cuál es el código final?`,
+        answer: String(third * 2),
+        options: [
+          String(third * 2),
+          String(third + 2),
+          String(third * 3),
+          String(third * 2 + 5)
+        ].sort(() => Math.random() - 0.5)
+      }
+    ];
+
+    return {
+      name: "EL LABORATORIO DE LOS TRES SELLOS",
+      category: "ESCAPE ROOM",
+      question: stages[0].question,
+      options: stages[0].options,
+      answer: stages[stages.length - 1].answer,
+      stages,
+      stageIndex: 0,
+      hint: "Resuelve cada etapa en orden. La respuesta anterior te ayudará."
+    };
+  }
+
 ];
 
 
@@ -822,6 +908,16 @@ function generatePuzzle() {
     ];
 
   const puzzle = generator();
+  if (puzzle.stages) {
+  puzzle.options = puzzle.stages[0].options;
+  puzzle.question = puzzle.stages[0].question;
+  return puzzle;
+}
+  const floorDifficulty = Math.min(game.floor || 1, 10);
+
+puzzle.difficulty = floorDifficulty;
+
+puzzle.category = puzzle.category || "MISTERIO";
   const correct = String(puzzle.answer);
   const wrongAnswers = new Set();
 
@@ -862,7 +958,7 @@ function showPuzzle() {
   game.puzzle = puzzle;
 
   document.getElementById("puzzleText").textContent =
-    `${puzzle.name}: ${puzzle.question}`;
+  `PISO ${game.floor || 1} · ${puzzle.category} · DIFICULTAD ${puzzle.difficulty}/10\n${puzzle.name}: ${puzzle.question}`;
 
   const options = document.getElementById("puzzleOptions");
   options.innerHTML = "";
@@ -888,7 +984,40 @@ function showPuzzle() {
 
 function solvePuzzle(answer) {
   if (!game.puzzle) return;
+if (game.puzzle.stages && game.puzzle.stageIndex !== undefined) {
+  const stage = game.puzzle.stages[game.puzzle.stageIndex];
 
+  if (answer !== stage.answer) {
+    game.energy = Math.max(0, game.energy - 10);
+    message("Respuesta incorrecta. Inténtalo de nuevo.");
+    updateStats();
+    return;
+  }
+
+  game.puzzle.stageIndex++;
+
+  if (game.puzzle.stageIndex < game.puzzle.stages.length) {
+    const nextStage = game.puzzle.stages[game.puzzle.stageIndex];
+
+    document.getElementById("puzzleText").textContent =
+      `${game.puzzle.name} · ETAPA ${game.puzzle.stageIndex + 1}: ${nextStage.question}`;
+
+    const options = document.getElementById("puzzleOptions");
+    options.innerHTML = "";
+
+    nextStage.options.forEach(option => {
+      const button = document.createElement("button");
+      button.textContent = option;
+      button.addEventListener("click", () => solvePuzzle(option));
+      options.appendChild(button);
+    });
+
+    message("¡Correcto! Has desbloqueado la siguiente etapa.");
+    return;
+  }
+
+  answer = game.puzzle.answer;
+}
   if (answer === game.puzzle.answer) {
     game.coins += 25;
     game.xp += 20;
