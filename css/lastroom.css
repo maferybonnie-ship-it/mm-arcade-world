@@ -999,3 +999,117 @@ footer {
     display: none;
   }
 }
+/* ===== TIENDA DE PERSONAJES ===== */
+.shop-open-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid #ff75cf;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #572b75, #bd438e);
+  color: white;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.shop-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090713eF;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.shop-overlay.open {
+  display: flex;
+}
+
+.shop-window {
+  position: relative;
+  width: min(850px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border: 3px solid #d76bff;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #211632, #10101f);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 0 35px #c34cff66;
+}
+
+.shop-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: #702c75;
+  color: white;
+  border: 1px solid #ff8de1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.shop-kicker {
+  color: #ff8ddd;
+  letter-spacing: 4px;
+  font-size: 12px;
+}
+
+.shop-window h2 {
+  color: #f5a4ff;
+  margin: 8px 0;
+}
+
+.shop-description,
+.shop-help {
+  color: #c9bddb;
+}
+
+.shop-wallet {
+  color: #ffd66e;
+  font-weight: bold;
+  margin: 18px;
+}
+
+.character-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.character-card {
+  padding: 16px 12px;
+  border: 1px solid #8956a8;
+  border-radius: 12px;
+  background: #302044;
+}
+
+.character-card h3 {
+  color: #ffb1e8;
+}
+
+.character-card p {
+  color: #d8cce8;
+  font-size: 13px;
+}
+
+.character-card button {
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 7px;
+  background: #d653ae;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.character-card button:disabled {
+  background: #55465e;
+  cursor: not-allowed;
+}
