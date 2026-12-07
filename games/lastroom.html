@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE LAST ROOM | M&M ARCADE WORLD</title>
+  <link rel="stylesheet" href="../css/lastroom.css">
+</head>
+<body>
+
+  <main class="dungeon-game">
+
+    <header class="game-header">
+      <a href="../pages/menu.html" class="back-button">← VOLVER</a>
+      <div>
+        <h1>THE LAST ROOM</h1>
+        <p>LA MAZMORRA DE LOS SECRETOS</p>
+      </div>
+      <div class="floor-label">PISO <span id="floor">1</span></div>
+    </header>
+
+    <section class="game-layout">
+
+      <aside class="side-panel character-panel">
+        <h2>AVENTURERA</h2>
+        <div class="character-avatar">⚔️</div>
+        <h3>EXPLORADORA</h3>
+
+        <p>VIDA</p>
+        <div class="stat-bar"><div id="healthBar"></div></div>
+        <span id="healthText">100 / 100</span>
+
+        <p>ENERGÍA</p>
+        <div class="stat-bar energy"><div id="energyBar"></div></div>
+        <span id="energyText">50 / 50</span>
+
+        <div class="character-stats">
+          <p>⚔️ Ataque: <b id="attack">10</b></p>
+          <p>🛡️ Defensa: <b id="defense">5</b></p>
+          <p>⭐ Nivel: <b id="level">1</b></p>
+          <p>🪙 Monedas: <b id="coins">0</b></p>
+        </div>
+      </aside>
+
+      <section class="dungeon-center">
+
+        <div class="dungeon-topbar">
+          <span id="roomName">HABITACIÓN INICIAL</span>
+          <span id="roomType">EXPLORACIÓN</span>
+        </div>
+
+        <div class="dungeon-map" id="dungeonMap">
+          <div class="map-placeholder">
+            <div class="map-symbol">🏰</div>
+            <h2>THE LAST ROOM</h2>
+            <p>Los secretos aguardan bajo la oscuridad...</p>
+            <button id="startGame">ENTRAR A LA MAZMORRA</button>
+          </div>
+        </div>
+
+        <div class="dungeon-message" id="gameMessage">
+          Encuentra la salida. Pero no confíes en todo lo que ves.
+        </div>
+
+        <div class="movement-controls">
+          <button id="moveUp">▲</button>
+          <div>
+            <button id="moveLeft">◀</button>
+            <button id="moveDown">▼</button>
+            <button id="moveRight">▶</button>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="side-panel inventory-panel">
+        <h2>INVENTARIO</h2>
+        <div id="inventory" class="inventory-grid">
+          <div class="inventory-slot">🎒</div>
+          <div class="inventory-slot">🔒</div>
+          <div class="inventory-slot">🧪</div>
+          <div class="inventory-slot">❔</div>
+          <div class="inventory-slot">❔</div>
+          <div class="inventory-slot">❔</div>
+        </div>
+
+        <h2>MAPA</h2>
+        <div class="mini-map" id="miniMap">❔</div>
+
+        <h2>REGISTRO</h2>
+        <div class="game-log" id="gameLog">
+          <p>La aventura está por comenzar...</p>
+        </div>
+      </aside>
+
+    </section>
+
+    <section class="bottom-panels">
+
+      <div class="bottom-panel">
+        <h2>🧩 ACERTIJOS</h2>
+        <p id="puzzleText">Todavía no has encontrado ningún acertijo.</p>
+        <div id="puzzleOptions"></div>
+      </div>
+
+      <div class="bottom-panel">
+        <h2>⚔️ ACCIONES</h2>
+        <button id="attackButton">ATACAR</button>
+        <button id="useItemButton">USAR OBJETO</button>
+        <button id="inspectButton">OBSERVAR</button>
+      </div>
+
+    </section>
+
+    <footer>
+      M&M ARCADE WORLD · CADA HABITACIÓN ESCONDE UNA HISTORIA
+    </footer>
+
+  </main>
+
+  <script src="../js/lastroom.js"></script>
+</body>
+</html>
