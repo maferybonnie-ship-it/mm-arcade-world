@@ -686,19 +686,14 @@ function restartGame() {
 
 document.getElementById("startGame").addEventListener("click", startGame);
 
-document.getElementById("moveUp").addEventListener("click", () => move(0, -1));
-document.getElementById("moveDown").addEventListener("click", () => move(0, 1));
-document.getElementById("moveLeft").addEventListener("click", () => move(-1, 0));
-document.getElementById("moveRight").addEventListener("click", () => move(1, 0));
-
 document.getElementById("attackButton").addEventListener("click", attackEnemy);
 document.getElementById("useItemButton").addEventListener("click", usePotion);
 document.getElementById("inspectButton").addEventListener("click", inspect);
 
 document.addEventListener("keydown", event => {
   if (
-    event.target.tagName === "BUTTON" ||
-    event.target.tagName === "INPUT"
+    event.target.tagName === "INPUT" ||
+    event.target.tagName === "TEXTAREA"
   ) return;
 
   const key = event.key.toLowerCase();
