@@ -1,418 +1,601 @@
-// ======================================
-// DEFEND THE CASTLE - MAFER EDITION
-// ======================================
-
-let health = 100;
-let level = 1;
-let coins = 100;
-let enemyHealth = 0;
-let enemyMaxHealth = 0;
-let gameStarted = false;
-let selectedDefense = null;
-let defending = false;
-let specialReady = true;
-let enemyPosition = 0;
-let enemyAttackCooldown = 0;
-let lastShot = 0;
-let defenses = [];
-let projectiles = [];
-let enemy = null;
-let gameLoop = null;
 
 const arena = document.getElementById("castleArena");
-const enemiesArea = document.getElementById("castleEnemies");
-const projectilesArea = document.getElementById("castleProjectiles");
-const defensesArea = document.getElementById("castleDefenses");
+const defensesLayer = document.getElementById("castleDefenses");
+const enemiesLayer = document.getElementById("castleEnemies");
+const projectilesLayer = document.getElementById("castleProjectiles");
+const effectsLayer = document.getElementById("castleEffects");
 
-const healthText = document.getElementById("castleHealth");
-const levelText = document.getElementById("castleLevel");
-const coinsText = document.getElementById("castleCoins");
-const message = document.getElementById("castleMessage");
+const $ = id => document.getElementById(id);
 
-const enemyHealthFill = document.getElementById("enemyHealthFill");
-const enemyHealthText = document.getElementById("enemyHealthText");
+let mode = "story";
+let playing = false;
+let wave = 0;
+let coins = 180;
+let castleHealth = 100;
+let selectedDefense = null;
+let allies = [];
+let enemies = [];
+let projectiles = [];
+let spawnQueue = 0;
+let spawnTimer = 0;
+let waveDelay = 0;
+let defendTimer = 0;
+let specialCooldown = 0;
+let attackCooldown = 0;
+let gameLoop = null;
+let score = 0;
 
-const startButton = document.getElementById("startCastleButton");
-const attackButton = document.getElementById("attackCastleButton");
-const defendButton = document.getElementById("defendCastleButton");
-const specialButton = document.getElementById("specialCastleButton");
-
-const defenseTypes = {
+const unitTypes = {
   archer: {
-    name: "Arquera",
-    icon: "🏹",
-    cost: 30,
-    damage: 12,
-    speed: 1400
+    name: "Arquera", icon: "🏹", cost: 60,
+    health: 65, damage: 13, range: 390,
+    cooldown: 850, speed: 8, projectile: "arrow"
+  },
+  warrior: {
+    name: "Guerrero", icon: "⚔️", cost: 75,
+    health: 150, damage: 23, range: 90,
+    cooldown: 850, speed: 0
   },
   cannon: {
-    name: "Cañón",
-    icon: "💣",
-    cost: 50,
-    damage: 25,
-    speed: 2600
+    name: "Cañón", icon: "💣", cost: 110,
+    health: 90, damage: 43, range: 540,
+    cooldown: 1900, speed: 5, projectile: "cannon"
   },
-  magic: {
-    name: "Magia",
-    icon: "🔮",
-    cost: 70,
-    damage: 35,
-    speed: 3200
+  mage: {
+    name: "Hechicera", icon: "🔮", cost: 95,
+    health: 75, damage: 29, range: 470,
+    cooldown: 1250, speed: 7, projectile: "magic"
+  },
+  guardian: {
+    name: "Guardián", icon: "🛡️", cost: 130,
+    health: 260, damage: 16, range: 95,
+    cooldown: 1000, speed: 0
   }
 };
 
 function updateHUD() {
-  healthText.textContent = health;
-  levelText.textContent = level;
-  coinsText.textContent = coins;
+  $("castleHealth").textContent = castleHealth;
+  $("castleCoins").textContent = coins;
+  $("castleWave").textContent =
+    mode === "story" ? `${wave} / 10` : wave;
+  $("castleAllyCount").textContent =
+    allies.filter(a => a.health > 0).length;
+  $("castleEnemyCount").textContent =
+    enemies.filter(e => e.health > 0).length;
 }
 
-function updateEnemyHealth() {
-  if (!enemy) return;
-
-  const percentage = Math.max(
-    0,
-    (enemyHealth / enemyMaxHealth) * 100
-  );
-
-  enemyHealthFill.style.width = percentage + "%";
-  enemyHealthText.textContent =
-    Math.max(0, enemyHealth) + " / " + enemyMaxHealth;
+function status(message) {
+  $("castleStatus").textContent = message;
 }
 
-function createEnemy() {
-  enemiesArea.innerHTML = "";
+function chooseMode(newMode) {
+  if (playing) return;
 
-  enemy = document.createElement("div");
-  enemy.className = "castle-monster monster-walk";
-
-  enemy.innerHTML = `
-    <div class="monster-horn"></div>
-    <div class="monster-body"></div>
-    <div class="monster-health">
-      <div class="monster-health-fill"></div>
-    </div>
-  `;
-
-  enemiesArea.appendChild(enemy);
-
-  enemyPosition = arena.clientWidth - 100;
-
-  enemyHealth = 40 + level * 20;
-  enemyMaxHealth = enemyHealth;
-  enemyAttackCooldown = 0;
-
-  updateEnemyHealth();
-  drawEnemy();
+  mode = newMode;
+  $("storyModeButton").classList.toggle("selected", mode === "story");
+  $("survivalModeButton").classList.toggle("selected", mode === "survival");
 }
 
-function drawEnemy() {
-  if (!enemy) return;
+$("storyModeButton").addEventListener("click", () => chooseMode("story"));
+$("survivalModeButton").addEventListener("click", () => chooseMode("survival"));
 
-  enemy.style.left = enemyPosition + "px";
+function clearGame() {
+  allies = [];
+  enemies = [];
+  projectiles = [];
 
-  const fill = enemy.querySelector(".monster-health-fill");
+  defensesLayer.innerHTML = "";
+  enemiesLayer.innerHTML = "";
+  projectilesLayer.innerHTML = "";
+  effectsLayer.innerHTML = "";
 
-  if (fill) {
-    fill.style.width =
-      Math.max(0, enemyHealth / enemyMaxHealth * 100) + "%";
-  }
+  $("monsterHealthFill").style.width = "0%";
+  $("monsterHealthText").textContent = "Sin enemigos";
+  $("castleShopMessage").textContent =
+    "Elige un defensor para colocarlo en el campo.";
+
+  document.querySelectorAll(".defense-option")
+    .forEach(button => button.classList.remove("selected"));
 }
 
 function startGame() {
   if (gameLoop) clearInterval(gameLoop);
 
-  health = 100;
-  level = 1;
-  coins = 100;
-  gameStarted = true;
-  defending = false;
-  specialReady = true;
+  clearGame();
+
+  playing = true;
+  wave = 0;
+  coins = 180;
+  castleHealth = 100;
+  score = 0;
+
+  spawnQueue = 0;
+  spawnTimer = 0;
+  waveDelay = 0;
+  defendTimer = 0;
+  specialCooldown = 0;
+  attackCooldown = 0;
   selectedDefense = null;
-  defenses = [];
-  projectiles = [];
 
-  defensesArea.innerHTML = "";
-  projectilesArea.innerHTML = "";
+  $("startGameButton").textContent = "REINICIAR PARTIDA ↻";
 
-  startButton.textContent = "RESTART GAME";
-  specialButton.textContent = "✨ SPECIAL";
+  arena.scrollLeft = 0;
 
-  message.textContent = "¡EL MONSTRUO SE ACERCA!";
-
-  createEnemy();
   updateHUD();
+  nextWave();
 
-  gameLoop = setInterval(updateGame, 50);
+  gameLoop = setInterval(updateGame, 40);
 }
 
-function updateGame() {
-  if (!gameStarted || !enemy) return;
+$("startGameButton").addEventListener("click", startGame);
 
-  // Movimiento del monstruo
-  if (enemyPosition > 220) {
-    enemyPosition -= 0.35 + level * 0.025;
-    drawEnemy();
-  } else {
-    enemyAttackCooldown++;
+function nextWave() {
+  if (!playing) return;
 
-    if (enemyAttackCooldown >= 30) {
-      enemyAttackCooldown = 0;
-
-      const damage = defending
-        ? Math.ceil(5 + level / 2)
-        : 10 + level * 2;
-
-      health = Math.max(0, health - damage);
-      defending = false;
-
-      updateHUD();
-
-      message.textContent =
-        "¡EL MONSTRUO ATACA! -" + damage + " VIDA";
-
-      if (health <= 0) {
-        endGame();
-        return;
-      }
-    }
-  }
-
-  // Disparos automáticos
-  defenses.forEach(defense => {
-    defense.cooldown += 50;
-
-    const type = defenseTypes[defense.type];
-
-    if (
-      defense.cooldown >= type.speed &&
-      enemyPosition > defense.x
-    ) {
-      defense.cooldown = 0;
-      shootProjectile(defense.x + 35, type.damage, type.icon);
-    }
-  });
-
-  // Movimiento de proyectiles
-  projectiles.forEach((projectile, index) => {
-    projectile.x += 7;
-
-    projectile.element.style.left = projectile.x + "px";
-
-    if (projectile.x >= enemyPosition + 20) {
-      damageEnemy(projectile.damage);
-
-      projectile.element.remove();
-      projectiles.splice(index, 1);
-    }
-  });
-}
-
-function shootProjectile(x, damage, icon = "🏹") {
-  const projectile = document.createElement("div");
-
-  projectile.className = "castle-projectile";
-  projectile.textContent = icon === "💣" ? "●" : "◆";
-
-  projectile.style.left = x + "px";
-  projectile.style.bottom = "85px";
-
-  projectilesArea.appendChild(projectile);
-
-  projectiles.push({
-    x,
-    damage,
-    element: projectile
-  });
-}
-
-function damageEnemy(damage) {
-  if (!enemy || !gameStarted) return;
-
-  enemyHealth -= damage;
-
-  enemy.classList.remove("castle-hit");
-  void enemy.offsetWidth;
-  enemy.classList.add("castle-hit");
-
-  updateEnemyHealth();
-
-  if (enemyHealth <= 0) {
-    defeatEnemy();
-  } else {
-    message.textContent =
-      "¡IMPACTO! -" + damage + " VIDA DEL MONSTRUO";
-  }
-}
-
-function defeatEnemy() {
-  if (!enemy || !gameStarted) return;
-
-  enemy.remove();
-  enemy = null;
-
-  coins += 25 + level * 5;
-  updateHUD();
-
-  message.textContent = "¡MONSTRUO DERROTADO!";
-
-  if (level >= 20) {
-    gameStarted = false;
-    clearInterval(gameLoop);
-    enemiesArea.innerHTML = "👑";
-    message.textContent = "¡GANASTE! ¡SALVASTE EL REINO!";
+  if (mode === "story" && wave >= 10) {
+    finishGame(true);
     return;
   }
 
-  level++;
+  wave++;
+  spawnQueue = Math.min(wave, 7);
+  spawnTimer = 0;
+  waveDelay = 0;
 
-  setTimeout(() => {
-    if (!gameStarted) return;
-
-    message.textContent =
-      "¡NIVEL " + level + "! ¡NUEVO MONSTRUO!";
-
-    createEnemy();
-    updateHUD();
-  }, 1200);
-}
-
-function endGame() {
-  gameStarted = false;
-
-  clearInterval(gameLoop);
-
-  if (enemy) {
-    enemy.remove();
-    enemy = null;
-  }
-
-  enemiesArea.innerHTML = "💀";
-
-  message.textContent =
-    "¡EL CASTILLO HA CAÍDO! PULSA RESTART GAME.";
-
-  updateHUD();
-}
-
-function placeDefense(x) {
-  if (!gameStarted || !selectedDefense) return;
-
-  const type = defenseTypes[selectedDefense];
-
-  if (coins < type.cost) {
-    message.textContent = "¡NO TIENES SUFICIENTES MONEDAS!";
-    return;
-  }
-
-  if (x < 210 || x > arena.clientWidth - 100) {
-    message.textContent = "¡ELIGE UN ESPACIO LIBRE DEL SUELO!";
-    return;
-  }
-
-  const occupied = defenses.some(
-    defense => Math.abs(defense.x - x) < 55
+  status(
+    mode === "story"
+      ? `¡OLEADA ${wave} DE 10! ¡Defiende el castillo!`
+      : `¡OLEADA ${wave}! ¡La supervivencia continúa!`
   );
 
-  if (occupied) {
-    message.textContent = "¡ESE ESPACIO YA ESTÁ OCUPADO!";
+  updateHUD();
+}
+
+function spawnEnemy() {
+  const boss = mode === "story" && wave === 10;
+  const power = 1 + Math.max(0, wave - 1) * 0.22;
+
+  const types = [
+    { icon: "👾", name: "Goblin", health: 65, damage: 7, speed: 0.8 },
+    { icon: "👹", name: "Orco", health: 115, damage: 11, speed: 0.55 },
+    { icon: "💀", name: "Esqueleto", health: 80, damage: 8, speed: 1.05 },
+    { icon: "👻", name: "Fantasma", health: 70, damage: 6, speed: 1.2 },
+    { icon: "🧟", name: "Zombi", health: 145, damage: 13, speed: 0.45 }
+  ];
+
+  const type = boss
+    ? { icon: "🐲", name: "DRAGÓN FINAL", health: 950, damage: 25, speed: 0.38 }
+    : types[Math.floor(Math.random() * types.length)];
+
+  const health = Math.round(type.health * power * (boss ? 1 : 1));
+
+  const element = document.createElement("div");
+  element.className = "castle-monster";
+  element.innerHTML = `
+    <div class="enemy-health">
+      <div class="enemy-health-fill"></div>
+    </div>
+    <span>${type.icon}</span>
+  `;
+
+  enemiesLayer.appendChild(element);
+
+  const enemy = {
+    x: 1770 + Math.random() * 35,
+    health,
+    maxHealth: health,
+    damage: type.damage * power,
+    speed: type.speed * (1 + Math.max(0, wave - 7) * 0.07),
+    attackTimer: 0,
+    shootTimer: 1000 + Math.random() * 1800,
+    element,
+    name: type.name,
+    boss
+  };
+
+  enemies.push(enemy);
+  renderEnemy(enemy);
+}
+
+function renderEnemy(enemy) {
+  enemy.element.style.left = enemy.x + "px";
+
+  const fill = enemy.element.querySelector(".enemy-health-fill");
+  if (fill) {
+    fill.style.width =
+      Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
+  }
+}
+
+function buyDefense(type) {
+  if (!playing) {
+    $("castleShopMessage").textContent =
+      "¡Primero comienza una partida!";
     return;
   }
 
-  coins -= type.cost;
+  const data = unitTypes[type];
+  if (!data) return;
 
-  const defense = document.createElement("div");
+  if (coins < data.cost) {
+    $("castleShopMessage").textContent = "¡No tienes suficientes monedas!";
+    return;
+  }
 
-  defense.className = "castle-defense";
-  defense.textContent = type.icon;
-  defense.style.left = x - 20 + "px";
-
-  defensesArea.appendChild(defense);
-
-  defenses.push({
-    x: x - 20,
-    type: selectedDefense,
-    cooldown: 0,
-    element: defense
-  });
-
-  message.textContent =
-    "¡" + type.name.toUpperCase() + " COLOCADA!";
-
-  selectedDefense = null;
-  updateHUD();
+  selectedDefense = type;
 
   document.querySelectorAll(".defense-option").forEach(button => {
-    button.style.outline = "none";
+    button.classList.toggle(
+      "selected",
+      button.dataset.defense === type
+    );
   });
+
+  $("castleShopMessage").textContent =
+    `Seleccionaste ${data.name}. Haz clic en el campo para colocarlo.`;
 }
 
-// Seleccionar defensas
 document.querySelectorAll(".defense-option").forEach(button => {
   button.addEventListener("click", () => {
-    if (!gameStarted) {
-      message.textContent = "¡PRIMERO INICIA EL JUEGO!";
-      return;
-    }
-
-    selectedDefense = button.dataset.defense;
-
-    document.querySelectorAll(".defense-option").forEach(option => {
-      option.style.outline = "none";
-    });
-
-    button.style.outline = "3px solid white";
-
-    message.textContent =
-      "¡SELECCIONADO! PULSA EL SUELO PARA COLOCAR.";
+    buyDefense(button.dataset.defense);
   });
 });
 
-// Colocar defensas en el suelo
 arena.addEventListener("click", event => {
-  if (!selectedDefense) return;
+  if (!playing || !selectedDefense) return;
 
   const rect = arena.getBoundingClientRect();
   const x = event.clientX - rect.left;
 
-  placeDefense(x);
+  if (x < 270 || x > 1450) {
+    $("castleShopMessage").textContent =
+      "Coloca tus aliados entre el castillo y la zona enemiga.";
+    return;
+  }
+
+  const data = unitTypes[selectedDefense];
+
+  if (coins < data.cost) {
+    $("castleShopMessage").textContent = "¡No tienes suficientes monedas!";
+    return;
+  }
+
+  coins -= data.cost;
+
+  const element = document.createElement("div");
+  element.className = "castle-unit";
+  element.innerHTML = `
+    <div class="unit-health">
+      <div class="unit-health-fill"></div>
+    </div>
+    <span>${data.icon}</span>
+  `;
+
+  defensesLayer.appendChild(element);
+
+  const ally = {
+    type: selectedDefense,
+    x,
+    health: data.health,
+    maxHealth: data.health,
+    damage: data.damage,
+    range: data.range,
+    cooldown: data.cooldown,
+    timer: Math.random() * 300,
+    element
+  };
+
+  allies.push(ally);
+  renderAlly(ally);
+  selectedDefense = null;
+
+  document.querySelectorAll(".defense-option")
+    .forEach(button => button.classList.remove("selected"));
+
+  $("castleShopMessage").textContent =
+    `${data.name} colocado en el campo.`;
+
+  updateHUD();
 });
 
-// Ataque manual
-attackButton.addEventListener("click", () => {
-  if (!gameStarted || !enemy) return;
+function renderAlly(ally) {
+  ally.element.style.left = ally.x + "px";
 
-  shootProjectile(190, 18, "🏹");
-  message.textContent = "¡DISPARO DEL CASTILLO!";
-});
+  const fill = ally.element.querySelector(".unit-health-fill");
+  if (fill) {
+    fill.style.width =
+      Math.max(0, ally.health / ally.maxHealth * 100) + "%";
+  }
+}
 
-// Defensa temporal
-defendButton.addEventListener("click", () => {
-  if (!gameStarted) return;
+function createProjectile(x, target, damage, kind, owner) {
+  const element = document.createElement("div");
+  element.className = `castle-projectile ${kind}`;
+  projectilesLayer.appendChild(element);
 
-  defending = true;
-  message.textContent = "¡ESCUDO ACTIVADO!";
-});
+  projectiles.push({
+    x,
+    target,
+    damage,
+    kind,
+    owner,
+    element,
+    speed: owner === "enemy" ? -7 : kind === "cannon" ? 5 : 8
+  });
+}
 
-// Ataque especial
-specialButton.addEventListener("click", () => {
-  if (!gameStarted || !enemy || !specialReady) return;
+function createEffect(x, symbol = "💥") {
+  const element = document.createElement("div");
+  element.className = "castle-effect";
+  element.textContent = symbol;
+  element.style.left = x + "px";
+  element.style.top = "340px";
 
-  specialReady = false;
+  effectsLayer.appendChild(element);
 
-  shootProjectile(190, 65, "✨");
+  setTimeout(() => element.remove(), 500);
+}
 
-  message.textContent = "¡ATAQUE MÁGICO ESPECIAL!";
+function damageEnemy(enemy, damage) {
+  if (!enemy || enemy.health <= 0) return;
 
-  specialButton.textContent = "⏳ RECARGANDO";
+  enemy.health -= damage;
+  createEffect(enemy.x, "✨");
 
-  setTimeout(() => {
-    specialReady = true;
-    specialButton.textContent = "✨ SPECIAL";
-  }, 5000);
-});
+  if (enemy.health <= 0) {
+    enemy.health = 0;
+    coins += enemy.boss ? 150 : 22;
+    score += enemy.boss ? 500 : 100;
 
-// Iniciar
-startButton.addEventListener("click", startGame);
+    createEffect(enemy.x, "💥");
+    enemy.element.remove();
+    enemy.element = document.createElement("div");
+  }
+}
+
+function updateAllies() {
+  for (const ally of allies) {
+    if (ally.health <= 0) continue;
+
+    ally.timer -= 40;
+    const data = unitTypes[ally.type];
+
+    const target = enemies
+      .filter(e => e.health > 0 && e.x > ally.x - 15)
+      .filter(e => e.x - ally.x <= ally.range)
+      .sort((a, b) => a.x - b.x)[0];
+
+    if (target && ally.timer <= 0) {
+      ally.timer = ally.cooldown;
+
+      if (ally.type === "warrior" || ally.type === "guardian") {
+        damageEnemy(target, ally.damage);
+      } else {
+        createProjectile(
+          ally.x + 20,
+          target,
+          ally.damage,
+          data.projectile,
+          "ally"
+        );
+      }
+    }
+
+    renderAlly(ally);
+  }
+
+  allies = allies.filter(ally => {
+    if (ally.health > 0) return true;
+
+    ally.element.remove();
+    createEffect(ally.x, "💫");
+    return false;
+  });
+}
+
+function updateEnemies() {
+  for (const enemy of enemies) {
+    if (enemy.health <= 0) continue;
+
+    enemy.attackTimer -= 40;
+    enemy.shootTimer -= 40;
+
+    const target = allies
+      .filter(a => a.health > 0 && a.x < enemy.x)
+      .filter(a => enemy.x - a.x < 75)
+      .sort((a, b) => enemy.x - a.x - (enemy.x - b.x))[0];
+
+    if (target) {
+      if (enemy.attackTimer <= 0) {
+        enemy.attackTimer = 850;
+        target.health -= enemy.damage;
+        createEffect(target.x, "💥");
+      }
+    } else if (enemy.x <= 250) {
+      if (enemy.attackTimer <= 0) {
+        enemy.attackTimer = 1000;
+        castleHealth -= Math.ceil(enemy.damage);
+        if (defendTimer > 0) castleHealth += Math.ceil(enemy.damage * 0.5);
+        createEffect(220, "💥");
+      }
+    } else {
+      enemy.x -= enemy.speed;
+    }
+
+    if (enemy.shootTimer <= 0 && enemy.x > 260) {
+      enemy.shootTimer = 2600 + Math.random() * 1000;
+      createProjectile(enemy.x - 15, null, enemy.damage * 0.55, "enemy-shot", "enemy");
+    }
+
+    renderEnemy(enemy);
+  }
+
+  enemies = enemies.filter(enemy => {
+    if (enemy.health > 0) return true;
+    return false;
+  });
+}
+
+function updateProjectiles() {
+  for (const projectile of projectiles) {
+    projectile.x += projectile.speed;
+    projectile.element.style.left = projectile.x + "px";
+    projectile.element.style.top = "345px";
+
+    if (projectile.owner === "ally") {
+      const target = projectile.target;
+
+      if (target && target.health > 0 && projectile.x >= target.x) {
+        damageEnemy(target, projectile.damage);
+        projectile.remove = true;
+      } else if (!target || target.health <= 0) {
+        projectile.remove = true;
+      }
+    } else {
+      const target = allies
+        .filter(a => a.health > 0 && a.x < projectile.x)
+        .sort((a, b) => projectile.x - a.x - (projectile.x - b.x))[0];
+
+      if (target && projectile.x <= target.x) {
+        target.health -= projectile.damage;
+        createEffect(target.x, "💥");
+        projectile.remove = true;
+      } else if (projectile.x <= 230) {
+        castleHealth -= Math.ceil(projectile.damage);
+        if (defendTimer > 0) castleHealth += Math.ceil(projectile.damage * 0.5);
+        createEffect(220, "💥");
+        projectile.remove = true;
+      }
+    }
+
+    if (projectile.x < 0 || projectile.x > 1900) {
+      projectile.remove = true;
+    }
+  }
+
+  projectiles = projectiles.filter(projectile => {
+    if (!projectile.remove) return true;
+    projectile.element.remove();
+    return false;
+  });
+}
+
+function manualAttack() {
+  if (!playing || attackCooldown > 0) return;
+
+  attackCooldown = 700;
+
+  const target = enemies
+    .filter(e => e.health > 0)
+    .sort((a, b) => a.x - b.x)[0];
+
+  if (target) {
+    damageEnemy(target, 35);
+    status("¡Ataque del castillo!");
+  } else {
+    status("¡No hay monstruos a los que atacar!");
+  }
+}
+
+$("castleAttackButton").addEventListener("click", manualAttack);
+
+function defendCastle() {
+  if (!playing) return;
+
+  defendTimer = 5000;
+  status("¡Escudo mágico activado! El castillo recibe menos daño.");
+  createEffect(220, "🛡️");
+}
+
+$("castleDefendButton").addEventListener("click", defendCastle);
+
+function specialAttack() {
+  if (!playing || specialCooldown > 0) return;
+
+  specialCooldown = 15000;
+
+  for (const enemy of enemies) {
+    if (enemy.health > 0) {
+      damageEnemy(enemy, 65);
+    }
+  }
+
+  status("¡PODER ESPECIAL! ¡Explosión mágica!");
+  createEffect(900, "🌟");
+}
+
+$("castleSpecialButton").addEventListener("click", specialAttack);
+
+function finishGame(victory) {
+  playing = false;
+  clearInterval(gameLoop);
+  gameLoop = null;
+
+  if (victory) {
+    status("🏆 ¡VICTORIA! ¡Has defendido el castillo en las 10 oleadas!");
+    createEffect(900, "👑");
+  } else {
+    status(`💔 ¡El castillo cayó! Llegaste a la oleada ${wave}. Puntuación: ${score}`);
+  }
+
+  $("startGameButton").textContent = "JUGAR OTRA VEZ ↻";
+}
+
+function updateGame() {
+  if (!playing) return;
+
+  if (spawnQueue > 0) {
+    spawnTimer -= 40;
+
+    if (spawnTimer <= 0) {
+      spawnEnemy();
+      spawnQueue--;
+      spawnTimer = 1100;
+    }
+  }
+
+  updateAllies();
+  updateEnemies();
+  updateProjectiles();
+
+  if (defendTimer > 0) defendTimer -= 40;
+  if (specialCooldown > 0) specialCooldown -= 40;
+  if (attackCooldown > 0) attackCooldown -= 40;
+
+  if (castleHealth <= 0) {
+    castleHealth = 0;
+    updateHUD();
+    finishGame(false);
+    return;
+  }
+
+  const aliveEnemies = enemies.some(e => e.health > 0);
+
+  if (spawnQueue === 0 && !aliveEnemies) {
+    waveDelay += 40;
+
+    if (waveDelay >= 2500) {
+      waveDelay = 0;
+      coins += 35;
+      nextWave();
+    }
+  }
+
+  const target = enemies
+    .filter(e => e.health > 0)
+    .sort((a, b) => a.x - b.x)[0];
+
+  if (target) {
+    $("monsterHealthFill").style.width =
+      Math.max(0, target.health / target.maxHealth * 100) + "%";
+    $("monsterHealthText").textContent =
+      `${target.name}: ${Math.ceil(target.health)} / ${target.maxHealth}`;
+  } else {
+    $("monsterHealthFill").style.width = "0%";
+    $("monsterHealthText").textContent = "Sin enemigos";
+  }
+
+  updateHUD();
+}
 
 updateHUD();
