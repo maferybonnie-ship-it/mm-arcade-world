@@ -3,7 +3,9 @@ const messageElement = document.getElementById("gameMessage");
 const logElement = document.getElementById("gameLog");
 const inventoryElement = document.getElementById("inventory");
 
-const SIZE = 9;
+const SIZE = 45;
+const VIEW_WIDTH = 15;
+const VIEW_HEIGHT = 11;
 
 const icons = {
   wall: "🧱",
@@ -261,47 +263,31 @@ function useCharacterSkill() {
   updateStats();
 }
 
+
 function createMap() {
   game.map = [];
 
-  // Crear el mapa lleno de paredes
+  // Crear el mundo lleno de paredes
   for (let y = 0; y < SIZE; y++) {
     const row = [];
 
     for (let x = 0; x < SIZE; x++) {
-      row.push({
-        type: "wall",
-        seen: false
-      });
+      row.push({ type: "wall", seen: false });
     }
 
     game.map.push(row);
   }
 
-  // Crear habitaciones
-  const rooms = [
-    { x: 1, y: 1, w: 3, h: 3 },
-    { x: 5, y: 1, w: 3, h: 3 },
-    { x: 1, y: 5, w: 3, h: 3 },
-    { x: 5, y: 5, w: 3, h: 3 }
-  ];
+  const rooms = [];
 
   function carveRoom(room) {
     for (let y = room.y; y < room.y + room.h; y++) {
       for (let x = room.x; x < room.x + room.w; x++) {
-        if (
-          x > 0 && y > 0 &&
-          x < SIZE - 1 && y < SIZE - 1
-        ) {
-          game.map[y][x].type = "floor";
-        }
+        game.map[y][x].type = "floor";
       }
     }
   }
 
-  rooms.forEach(carveRoom);
-
-  // Conectar habitaciones con pasillos
   function carveHorizontal(x1, x2, y) {
     for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
       game.map[y][x].type = "floor";
@@ -314,23 +300,43 @@ function createMap() {
     }
   }
 
-  carveHorizontal(3, 5, 2);
-  carveHorizontal(3, 5, 6);
-  carveVertical(3, 5, 2);
-  carveVertical(3, 5, 6);
+  // Generar 14 habitaciones conectadas
+  for (let i = 0; i < 14; i++) {
+    const room = {
+      x: 2 + Math.floor(Math.random() * 30),
+      y: 2 + Math.floor(Math.random() * 30),
+      w: 5 + Math.floor(Math.random() * 5),
+      h: 5 + Math.floor(Math.random() * 4)
+    };
+
+    rooms.push(room);
+    carveRoom(room);
+
+    if (i > 0) {
+      const previous = rooms[i - 1];
+
+      const x1 = previous.x + Math.floor(previous.w / 2);
+      const y1 = previous.y + Math.floor(previous.h / 2);
+      const x2 = room.x + Math.floor(room.w / 2);
+      const y2 = room.y + Math.floor(room.h / 2);
+
+      carveHorizontal(x1, x2, y1);
+      carveVertical(y1, y2, x2);
+    }
+  }
 
   // Posición inicial
-  game.x = 2;
-  game.y = 2;
-  game.map[2][2].seen = true;
+  game.x = rooms[0].x + Math.floor(rooms[0].w / 2);
+  game.y = rooms[0].y + Math.floor(rooms[0].h / 2);
+  game.map[game.y][game.x].seen = true;
 
-  // Colocar objetos
-  addSpecial("enemy", 2);
-  addSpecial("treasure");
-  addSpecial("potion");
-  addSpecial("key");
-  addSpecial("puzzle", 2);
-  addSpecial("clue");
+  // Elementos de exploración
+  addSpecial("enemy", 8);
+  addSpecial("treasure", 5);
+  addSpecial("potion", 4);
+  addSpecial("key", 2);
+  addSpecial("puzzle", 5);
+  addSpecial("clue", 4);
   addSpecial("exit");
 
   game.enemy = null;
@@ -344,43 +350,48 @@ function createMap() {
 function renderMap() {
   mapElement.innerHTML = "";
 
-  const decoration = document.createElement("div");
-  decoration.className = "room-decoration";
-  decoration.innerHTML = `
-    <span class="torch torch-left">🔥</span>
-    <span class="room-name-decoration">CATACUMBAS ANTIGUAS</span>
-    <span class="torch torch-right">🔥</span>
-    <span class="pillar pillar-left">🏛️</span>
-    <span class="pillar pillar-right">🏛️</span>
-  `;
-  mapElement.appendChild(decoration);
-
   const grid = document.createElement("div");
   grid.className = "room-grid";
 
   grid.style.display = "grid";
-  grid.style.gridTemplateColumns = `repeat(${SIZE}, minmax(0, 1fr))`;
+  grid.style.gridTemplateColumns = `repeat(${VIEW_WIDTH}, minmax(0, 1fr))`;
+  grid.style.gridTemplateRows = `repeat(${VIEW_HEIGHT}, minmax(0, 1fr))`;
   grid.style.gap = "4px";
-  grid.style.width = "min(100%, 540px)";
-  grid.style.padding = "18px";
-  grid.style.position = "relative";
-  grid.style.zIndex = "1";
+  grid.style.width = "100%";
+  grid.style.padding = "12px";
+  grid.style.boxSizing = "border-box";
 
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      const cell = game.map[y][x];
+  // La cámara sigue al personaje
+  const startX = game.x - Math.floor(VIEW_WIDTH / 2);
+  const startY = game.y - Math.floor(VIEW_HEIGHT / 2);
+
+  for (let y = 0; y < VIEW_HEIGHT; y++) {
+    for (let x = 0; x < VIEW_WIDTH; x++) {
+      const worldX = startX + x;
+      const worldY = startY + y;
+
       const div = document.createElement("div");
-      const isPlayer = x === game.x && y === game.y;
+
+      if (
+        worldX < 0 || worldY < 0 ||
+        worldX >= SIZE || worldY >= SIZE
+      ) {
+        div.className = "room-cell wall";
+        grid.appendChild(div);
+        continue;
+      }
+
+      const cell = game.map[worldY][worldX];
+      const isPlayer = worldX === game.x && worldY === game.y;
 
       div.className = `room-cell ${cell.type}`;
 
       if (!cell.seen) {
         div.classList.add("unexplored");
-        div.textContent = "";
       } else {
         const span = document.createElement("span");
         span.className = "cell-object";
-        span.textContent = isPlayer ? "🧝" : (icons[cell.type] || "▫️");
+        span.textContent = isPlayer ? "🧝" : (icons[cell.type] || "");
         div.appendChild(span);
 
         if (isPlayer) {
