@@ -1306,3 +1306,51 @@ footer {
     overflow: auto !important;
   }
 }
+
+/* =========================================
+   THE LAST ROOM - AJUSTE DE BOTONES
+   COLUMNA IZQUIERDA
+========================================= */
+
+@media (min-width: 901px) {
+
+  .character-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .character-panel button,
+  .character-panel .shop-open-button {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 5px 0;
+    padding: 9px 5px;
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .character-panel h2 {
+    width: 100%;
+    text-align: center;
+  }
+
+  .character-panel .character-avatar {
+    flex-shrink: 0;
+  }
+
+  .side-panel {
+    min-width: 0;
+  }
+
+  .side-panel button {
+    box-sizing: border-box;
+  }
+
+}
