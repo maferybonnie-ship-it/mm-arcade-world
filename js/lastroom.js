@@ -84,7 +84,7 @@ function resetGame() {
     defense: 5,
     level: 1,
     xp: 0,
-    coins: 0,
+    coins: Number(localStorage.getItem("lastroom_coins") || 0),
     keys: 0,
     potions: 2,
     clues: [],
@@ -131,6 +131,7 @@ function updateStats() {
   document.getElementById("defense").textContent = game.defense;
   document.getElementById("level").textContent = game.level;
   document.getElementById("coins").textContent = game.coins;
+  localStorage.setItem("lastroom_coins", game.coins);
   document.getElementById("roomName").textContent = game.roomName;
 }function renderCharacterShop() {
   const container = document.getElementById("characterCards");
@@ -173,6 +174,7 @@ function updateStats() {
         }
 
         game.coins -= character.price;
+        localStorage.setItem("lastroom_coins", game.coins);
         unlockedCharacters.push(character.id);
 
         localStorage.setItem(
