@@ -53,14 +53,26 @@
           <span id="roomType">EXPLORACIÓN</span>
         </div>
 
-        <div class="dungeon-map" id="dungeonMap">
-          <div class="map-placeholder">
-            <div class="map-symbol">🏰</div>
-            <h2>THE LAST ROOM</h2>
-            <p>Los secretos aguardan bajo la oscuridad...</p>
-            <button id="startGame">ENTRAR A LA MAZMORRA</button>
-          </div>
-        </div>
+<div class="map-controls">
+  <button id="fullMapBtn">🗺️ MAPA COMPLETO</button>
+
+  <div class="zoom-controls">
+    <button id="zoomOutBtn">−</button>
+    <span id="zoomLevel">100%</span>
+    <button id="zoomInBtn">+</button>
+  </div>
+
+  <button id="expandMapBtn">⛶ EXPANDIR</button>
+</div>
+
+<div class="dungeon-map" id="dungeonMap">
+  <div class="map-placeholder">
+    <div class="map-symbol">🏰</div>
+    <h2>THE LAST ROOM</h2>
+    <p>Los secretos aguardan bajo la oscuridad...</p>
+    <button id="startGame">ENTRAR A LA MAZMORRA</button>
+  </div>
+</div>
 
         <div class="dungeon-message" id="gameMessage">
           Encuentra la salida. Pero no confíes en todo lo que ves.
