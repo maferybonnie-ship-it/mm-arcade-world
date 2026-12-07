@@ -264,16 +264,13 @@ function useCharacterSkill() {
 function createMap() {
   game.map = [];
 
+  // Crear el mapa lleno de paredes
   for (let y = 0; y < SIZE; y++) {
     const row = [];
 
     for (let x = 0; x < SIZE; x++) {
-      const border =
-        x === 0 || y === 0 ||
-        x === SIZE - 1 || y === SIZE - 1;
-
       row.push({
-        type: border ? "wall" : "floor",
+        type: "wall",
         seen: false
       });
     }
@@ -281,20 +278,53 @@ function createMap() {
     game.map.push(row);
   }
 
-  // Columnas y muros interiores
-  for (let i = 0; i < 7; i++) {
-    const x = 2 + Math.floor(Math.random() * 5);
-    const y = 2 + Math.floor(Math.random() * 5);
+  // Crear habitaciones
+  const rooms = [
+    { x: 1, y: 1, w: 3, h: 3 },
+    { x: 5, y: 1, w: 3, h: 3 },
+    { x: 1, y: 5, w: 3, h: 3 },
+    { x: 5, y: 5, w: 3, h: 3 }
+  ];
 
-    if (!(x === 4 && y === 4)) {
-      game.map[y][x].type = "wall";
+  function carveRoom(room) {
+    for (let y = room.y; y < room.y + room.h; y++) {
+      for (let x = room.x; x < room.x + room.w; x++) {
+        if (
+          x > 0 && y > 0 &&
+          x < SIZE - 1 && y < SIZE - 1
+        ) {
+          game.map[y][x].type = "floor";
+        }
+      }
     }
   }
 
-  game.x = 1;
-  game.y = 1;
-  game.map[1][1].seen = true;
+  rooms.forEach(carveRoom);
 
+  // Conectar habitaciones con pasillos
+  function carveHorizontal(x1, x2, y) {
+    for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+      game.map[y][x].type = "floor";
+    }
+  }
+
+  function carveVertical(y1, y2, x) {
+    for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+      game.map[y][x].type = "floor";
+    }
+  }
+
+  carveHorizontal(3, 5, 2);
+  carveHorizontal(3, 5, 6);
+  carveVertical(3, 5, 2);
+  carveVertical(3, 5, 6);
+
+  // Posición inicial
+  game.x = 2;
+  game.y = 2;
+  game.map[2][2].seen = true;
+
+  // Colocar objetos
   addSpecial("enemy", 2);
   addSpecial("treasure");
   addSpecial("potion");
