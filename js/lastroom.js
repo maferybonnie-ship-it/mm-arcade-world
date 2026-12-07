@@ -814,33 +814,47 @@ const puzzleGenerators = [
   }
 ];
 
+
 function generatePuzzle() {
   const generator =
-    puzzleGenerators[Math.floor(Math.random() * puzzleGenerators.length)];
+    puzzleGenerators[
+      Math.floor(Math.random() * puzzleGenerators.length)
+    ];
 
   const puzzle = generator();
-
+  const correct = String(puzzle.answer);
   const wrongAnswers = new Set();
 
-  while (wrongAnswers.size < 3) {
-    const variation = Math.floor(Math.random() * 9) + 1;
-    const wrong = Math.random() < 0.5
-      ? Number(puzzle.answer) + variation
-      : Math.max(0, Number(puzzle.answer) - variation);
+  if (!Number.isNaN(Number(correct)) && correct.trim() !== "") {
+    while (wrongAnswers.size < 3) {
+      const variation = Math.floor(Math.random() * 9) + 1;
+      const wrong = Math.random() < 0.5
+        ? Number(correct) + variation
+        : Math.max(0, Number(correct) - variation);
 
-    if (wrong !== Number(puzzle.answer)) {
-      wrongAnswers.add(String(wrong));
+      if (String(wrong) !== correct) {
+        wrongAnswers.add(String(wrong));
+      }
+    }
+  } else {
+    const alternatives = [
+      "ROMA", "MORA", "ARMO", "RATO",
+      "CASA", "SALA", "RAMA", "LAGO"
+    ].filter(word => word !== correct);
+
+    while (wrongAnswers.size < 3) {
+      const index = Math.floor(Math.random() * alternatives.length);
+      wrongAnswers.add(alternatives[index]);
     }
   }
 
   puzzle.options = [
-    puzzle.answer,
+    correct,
     ...wrongAnswers
   ].sort(() => Math.random() - 0.5);
 
   return puzzle;
 }
-
 
 function showPuzzle() {
   const puzzle = generatePuzzle();
