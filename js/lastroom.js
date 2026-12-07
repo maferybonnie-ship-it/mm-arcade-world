@@ -20,6 +20,53 @@ const icons = {
 };
 
 let game = {};
+const characters = [
+  {
+    id: "explorer",
+    name: "EXPLORADORA",
+    icon: "🧝",
+    price: 0,
+    skill: "Revela las habitaciones cercanas",
+    description: "Ideal para descubrir caminos secretos."
+  },
+  {
+    id: "hacker",
+    name: "HACKER",
+    icon: "💻",
+    price: 45,
+    skill: "Escanea todo el mapa",
+    description: "Descubre zonas y mecanismos ocultos."
+  },
+  {
+    id: "mage",
+    name: "MAGA RÚNICA",
+    icon: "🔮",
+    price: 65,
+    skill: "Recupera 30 puntos de vida",
+    description: "Una curación para momentos difíciles."
+  },
+  {
+    id: "guardian",
+    name: "GUARDIANA",
+    icon: "🛡️",
+    price: 75,
+    skill: "Bloquea el próximo golpe",
+    description: "Protección extra durante el combate."
+  },
+  {
+    id: "shadow",
+    name: "SOMBRA",
+    icon: "🌑",
+    price: 90,
+    skill: "Potencia tu próximo ataque",
+    description: "Un golpe especial más poderoso."
+  }
+];
+
+let currentCharacter = localStorage.getItem("lastroom_character") || "explorer";
+let unlockedCharacters = JSON.parse(
+  localStorage.getItem("lastroom_unlocked") || '["explorer"]'
+);
 
 function resetGame() {
   game = {
@@ -32,6 +79,8 @@ function resetGame() {
     energy: 50,
     maxEnergy: 50,
     attack: 10,
+      bonusAttack: 0,
+    shieldNextHit: false,
     defense: 5,
     level: 1,
     xp: 0,
