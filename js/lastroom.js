@@ -227,7 +227,7 @@ function addSpecial(type, amount = 1) {
 
 function useCharacterSkill() {
   if (game.energy < 20) {
-    addLog("No tienes suficiente energía para usar tu habilidad.");
+    log("No tienes suficiente energía para usar tu habilidad.");
     return;
   }
 
@@ -236,33 +236,59 @@ function useCharacterSkill() {
   switch (currentCharacter) {
     case "explorer":
       revealNearby();
-      addLog("🧭 ¡La exploradora revela los alrededores!");
+      log("🧭 ¡La exploradora revela los alrededores!");
       break;
 
     case "hacker":
       revealWholeFloor();
-      addLog("💻 ¡Escaneo completo del mapa!");
+      log("💻 ¡Escaneo completo del mapa!");
       break;
 
     case "mage":
       game.health = Math.min(game.maxHealth, game.health + 30);
-      addLog("🔮 ¡La maga recuperó 30 puntos de vida!");
+      log("🔮 ¡La maga recuperó 30 puntos de vida!");
       break;
 
     case "guardian":
       game.shieldNextHit = true;
-      addLog("🛡️ ¡La guardiana activó su escudo!");
+      log("🛡️ ¡La guardiana activó su escudo!");
       break;
 
     case "shadow":
       game.bonusAttack = 15;
-      addLog("🌑 ¡Tu próximo ataque tendrá +15 de daño!");
+      log("🌑 ¡Tu próximo ataque tendrá +15 de daño!");
       break;
   }
 
   updateStats();
 }
 
+
+function revealNearby() {
+  const radius = 2;
+
+  for (let y = game.y - radius; y <= game.y + radius; y++) {
+    for (let x = game.x - radius; x <= game.x + radius; x++) {
+      if (
+        y >= 0 && y < SIZE &&
+        x >= 0 && x < SIZE
+      ) {
+        game.map[y][x].seen = true;
+      }
+    }
+  }
+}
+
+function revealWholeFloor() {
+  game.map.forEach(row => {
+    row.forEach(cell => {
+      cell.seen = true;
+    });
+  });
+
+  renderMap();
+  renderMiniMap();
+}
 
 function createMap() {
   game.map = [];
@@ -328,7 +354,7 @@ function createMap() {
   // Posición inicial
   game.x = rooms[0].x + Math.floor(rooms[0].w / 2);
   game.y = rooms[0].y + Math.floor(rooms[0].h / 2);
-  game.map[game.y][game.x].seen = true;
+  revealNearby();
 
   // Elementos de exploración
   addSpecial("enemy", 8);
@@ -463,10 +489,11 @@ function move(dx, dy) {
   }
 
   game.x = nx;
-  game.y = ny;
+game.y = ny;
 
-  const cell = game.map[ny][nx];
-  cell.seen = true;
+revealNearby();
+
+const cell = game.map[ny][nx];
 
   exploreCell(cell);
 
