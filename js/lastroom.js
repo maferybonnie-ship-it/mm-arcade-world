@@ -6,6 +6,9 @@ const inventoryElement = document.getElementById("inventory");
 const SIZE = 45;
 const VIEW_WIDTH = 15;
 const VIEW_HEIGHT = 11;
+let mapZoom = 1;
+let showFullMap = false;
+let mapExpanded = false;
 
 const icons = {
   wall: "🧱",
@@ -373,30 +376,50 @@ function createMap() {
   renderInventory();
 }
 
+
 function renderMap() {
   mapElement.innerHTML = "";
 
   const grid = document.createElement("div");
   grid.className = "room-grid";
 
+  const columns = showFullMap ? SIZE : VIEW_WIDTH;
+  const rows = showFullMap ? SIZE : VIEW_HEIGHT;
+
+  const cellSize = showFullMap
+    ? 18 * mapZoom
+    : 42 * mapZoom;
+
+  const gap = showFullMap ? 2 : 4;
+
   grid.style.display = "grid";
-  grid.style.gridTemplateColumns = `repeat(${VIEW_WIDTH}, minmax(0, 1fr))`;
-  grid.style.gridTemplateRows = `repeat(${VIEW_HEIGHT}, minmax(0, 1fr))`;
-  grid.style.gap = "4px";
-  grid.style.width = "100%";
+  grid.style.gridTemplateColumns = `repeat(${columns}, ${cellSize}px)`;
+  grid.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+  grid.style.gap = `${gap}px`;
+  grid.style.width = "max-content";
   grid.style.padding = "12px";
   grid.style.boxSizing = "border-box";
 
-  // La cámara sigue al personaje
-  const startX = game.x - Math.floor(VIEW_WIDTH / 2);
-  const startY = game.y - Math.floor(VIEW_HEIGHT / 2);
+  mapElement.style.overflow = "auto";
 
-  for (let y = 0; y < VIEW_HEIGHT; y++) {
-    for (let x = 0; x < VIEW_WIDTH; x++) {
+  const startX = showFullMap
+    ? 0
+    : game.x - Math.floor(VIEW_WIDTH / 2);
+
+  const startY = showFullMap
+    ? 0
+    : game.y - Math.floor(VIEW_HEIGHT / 2);
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
       const worldX = startX + x;
       const worldY = startY + y;
 
       const div = document.createElement("div");
+
+      div.style.width = `${cellSize}px`;
+      div.style.height = `${cellSize}px`;
+      div.style.boxSizing = "border-box";
 
       if (
         worldX < 0 || worldY < 0 ||
@@ -433,28 +456,6 @@ function renderMap() {
   mapElement.appendChild(grid);
 }
 
-function renderMiniMap() {
-  const mini = document.getElementById("miniMap");
-  mini.innerHTML = "";
-
-  game.map.forEach((row, y) => {
-    row.forEach((cell, x) => {
-      const dot = document.createElement("span");
-
-      dot.textContent =
-        x === game.x && y === game.y
-          ? "🟣"
-          : cell.seen
-            ? cell.type === "wall" ? "⬛" : "▫️"
-            : "·";
-
-      mini.appendChild(dot);
-    });
-
-    mini.appendChild(document.createElement("br"));
-  });
-}
-
 function startGame() {
   if (game.started) return;
 
@@ -469,6 +470,48 @@ function startGame() {
 
   message("Explora las catacumbas. Observa cada objeto: algunos esconden pistas.");
   log("Has entrado en las catacumbas.");
+}
+
+function setupMapControls() {
+  const fullMapBtn = document.getElementById("fullMapBtn");
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  const expandMapBtn = document.getElementById("expandMapBtn");
+  const zoomLevel = document.getElementById("zoomLevel");
+
+  if (!fullMapBtn || !zoomInBtn || !zoomOutBtn || !expandMapBtn) return;
+
+  fullMapBtn.addEventListener("click", () => {
+    showFullMap = !showFullMap;
+
+    fullMapBtn.textContent = showFullMap
+      ? "🧭 VOLVER A EXPLORAR"
+      : "🗺️ MAPA COMPLETO";
+
+    renderMap();
+  });
+
+  zoomInBtn.addEventListener("click", () => {
+    mapZoom = Math.min(2, mapZoom + 0.2);
+    zoomLevel.textContent = `${Math.round(mapZoom * 100)}%`;
+    renderMap();
+  });
+
+  zoomOutBtn.addEventListener("click", () => {
+    mapZoom = Math.max(0.4, mapZoom - 0.2);
+    zoomLevel.textContent = `${Math.round(mapZoom * 100)}%`;
+    renderMap();
+  });
+
+  expandMapBtn.addEventListener("click", () => {
+    mapExpanded = !mapExpanded;
+
+    mapElement.classList.toggle("map-expanded", mapExpanded);
+
+    expandMapBtn.textContent = mapExpanded
+      ? "⛶ RESTAURAR"
+      : "⛶ EXPANDIR";
+  });
 }
 
 function move(dx, dy) {
@@ -1248,3 +1291,4 @@ document.addEventListener("keydown", event => {
 });
 
 resetGame();
+setupMapControls();
