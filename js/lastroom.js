@@ -221,6 +221,44 @@ function addSpecial(type, amount = 1) {
   }
 }
 
+function useCharacterSkill() {
+  if (game.energy < 20) {
+    addLog("No tienes suficiente energía para usar tu habilidad.");
+    return;
+  }
+
+  game.energy -= 20;
+
+  switch (currentCharacter) {
+    case "explorer":
+      revealNearby();
+      addLog("🧭 ¡La exploradora revela los alrededores!");
+      break;
+
+    case "hacker":
+      revealWholeFloor();
+      addLog("💻 ¡Escaneo completo del mapa!");
+      break;
+
+    case "mage":
+      game.health = Math.min(game.maxHealth, game.health + 30);
+      addLog("🔮 ¡La maga recuperó 30 puntos de vida!");
+      break;
+
+    case "guardian":
+      game.shieldNextHit = true;
+      addLog("🛡️ ¡La guardiana activó su escudo!");
+      break;
+
+    case "shadow":
+      game.bonusAttack = 15;
+      addLog("🌑 ¡Tu próximo ataque tendrá +15 de daño!");
+      break;
+  }
+
+  updateStats();
+}
+
 function createMap() {
   game.map = [];
 
@@ -838,6 +876,10 @@ document.addEventListener("keydown", event => {
   if (key === "e") interact();
 
   if (key === "1") usePotion();
+  if (key === "q") {
+  event.preventDefault();
+  useCharacterSkill();
+}
 
   if (key === "i") {
     document.querySelector(".inventory-panel")
