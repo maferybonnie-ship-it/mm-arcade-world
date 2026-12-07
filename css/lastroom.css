@@ -1221,3 +1221,53 @@ footer {
   content: "";
   height: 0;
 }
+
+/* ===== CONTROLES DEL MAPA ===== */
+
+.map-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  background: #130d1d;
+  border: 1px solid #70458b;
+  border-radius: 12px 12px 0 0;
+}
+
+.map-controls button {
+  background: linear-gradient(135deg, #47245f, #241432);
+  color: #f5dfff;
+  border: 1px solid #b66be0;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.map-controls button:hover {
+  background: #8146a5;
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px #a34bc7;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #f5dfff;
+  font-weight: bold;
+}
+
+.zoom-controls button {
+  min-width: 34px;
+  font-size: 18px;
+  padding: 6px;
+}
+
+#zoomLevel {
+  min-width: 48px;
+  text-align: center;
+}
