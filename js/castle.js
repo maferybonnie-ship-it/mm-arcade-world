@@ -4,7 +4,6 @@ const defensesLayer = document.getElementById("castleDefenses");
 const enemiesLayer = document.getElementById("castleEnemies");
 const projectilesLayer = document.getElementById("castleProjectiles");
 const effectsLayer = document.getElementById("castleEffects");
-
 const $ = id => document.getElementById(id);
 
 let mode = "story";
@@ -12,7 +11,6 @@ let playing = false;
 let wave = 0;
 let coins = 180;
 let castleHealth = 100;
-let selectedDefense = null;
 let allies = [];
 let enemies = [];
 let projectiles = [];
@@ -22,8 +20,18 @@ let waveDelay = 0;
 let defendTimer = 0;
 let specialCooldown = 0;
 let attackCooldown = 0;
+let freezeTimer = 0;
 let gameLoop = null;
 let score = 0;
+let kills = 0;
+let bossesDefeated = 0;
+let chestsOpened = 0;
+let selectedDefense = null;
+let selectedMap = "night";
+let activePower = "meteor";
+let nextId = 1;
+let questProgress = 0;
+let achievements = new Set();
 
 const unitTypes = {
   archer: {
@@ -34,27 +42,143 @@ const unitTypes = {
   warrior: {
     name: "Guerrero", icon: "⚔️", cost: 75,
     health: 150, damage: 23, range: 90,
-    cooldown: 850, speed: 0
+    cooldown: 850
   },
   cannon: {
     name: "Cañón", icon: "💣", cost: 110,
     health: 90, damage: 43, range: 540,
-    cooldown: 1900, speed: 5, projectile: "cannon"
+    cooldown: 1900, projectile: "cannon"
   },
   mage: {
     name: "Hechicera", icon: "🔮", cost: 95,
     health: 75, damage: 29, range: 470,
-    cooldown: 1250, speed: 7, projectile: "magic"
+    cooldown: 1250, projectile: "magic"
   },
   guardian: {
     name: "Guardián", icon: "🛡️", cost: 130,
     health: 260, damage: 16, range: 95,
-    cooldown: 1000, speed: 0
+    cooldown: 1000
   }
 };
 
+const maps = {
+  night: {
+    name: "Reino nocturno",
+    sky: "linear-gradient(#171b4c,#45366e 64%,#5b477c)",
+    ground: "#392c50",
+    grass: "#a7d56c"
+  },
+  forest: {
+    name: "Bosque encantado",
+    sky: "linear-gradient(#123b42,#39745b 64%,#78915c)",
+    ground: "#314d35",
+    grass: "#a6df6c"
+  },
+  ice: {
+    name: "Reino de hielo",
+    sky: "linear-gradient(#15385d,#5685b2 64%,#a3c9dc)",
+    ground: "#536e91",
+    grass: "#d5f4ff"
+  },
+  lava: {
+    name: "Volcán oscuro",
+    sky: "linear-gradient(#35132d,#873b43 64%,#bd603e)",
+    ground: "#39252c",
+    grass: "#ff9a45"
+  }
+};
+
+function addStyles() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .castle-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:15px 0}
+    .castle-extra-card{background:#211a3d;border:2px solid #8c58a9;padding:14px;color:white}
+    .castle-extra-card h3{color:#ffb4e6;margin-bottom:8px;font-size:14px}
+    .castle-extra-card p{font-size:11px;color:#d3c5ec;margin:6px 0}
+    .castle-extra-card button,.power-button,.map-select{background:#58366f;color:white;border:2px solid #d07bd3;padding:9px;margin:4px;font-family:inherit;cursor:pointer}
+    .castle-extra-card button:disabled{opacity:.4;cursor:not-allowed}
+    .power-button.selected{background:#a94cba;border-color:#ffe0fa}
+    .castle-unit{cursor:pointer}
+    .castle-unit.upgrade-ready{filter:drop-shadow(0 0 7px gold)}
+    .castle-boss{filter:drop-shadow(0 0 10px #ff477f)!important}
+    .castle-chest{position:absolute;z-index:15;left:50%;top:35%;transform:translate(-50%,-50%);padding:18px;background:#302052;border:3px solid gold;color:#ffe38c;font:bold 14px monospace;cursor:pointer;box-shadow:0 0 25px #ffcf5c}
+    .castle-frozen{filter:hue-rotate(150deg) brightness(1.4)}
+    .castle-achievement{color:#ffe38c!important}
+    .castle-map-row{text-align:center;margin:12px 0}
+    @media(max-width:600px){.castle-extras{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+}
+
+addStyles();
+
+function createExtras() {
+  const extras = document.createElement("section");
+  extras.className = "castle-extras";
+  extras.innerHTML = `
+    <div class="castle-extra-card">
+      <h3>🗺️ MAPAS DEL REINO</h3>
+      <p>Elige el escenario de tu batalla.</p>
+      <select id="castleMapSelect" class="map-select">
+        <option value="night">🌙 Reino nocturno</option>
+        <option value="forest">🌳 Bosque encantado</option>
+        <option value="ice">❄️ Reino de hielo</option>
+        <option value="lava">🌋 Volcán oscuro</option>
+      </select>
+    </div>
+    <div class="castle-extra-card">
+      <h3>✨ PODERES MÁGICOS</h3>
+      <p>Elige tu poder especial. Se recarga con el tiempo.</p>
+      <button class="power-button selected" data-power="meteor">☄️ Meteoritos</button>
+      <button class="power-button" data-power="lightning">⚡ Rayos</button>
+      <button class="power-button" data-power="freeze">❄️ Congelar</button>
+      <p id="powerStatus">Poder listo.</p>
+    </div>
+    <div class="castle-extra-card">
+      <h3>📜 MISIÓN ACTUAL</h3>
+      <p id="castleQuest">Derrota 10 monstruos.</p>
+      <p id="castleQuestProgress">Progreso: 0 / 10</p>
+    </div>
+    <div class="castle-extra-card">
+      <h3>🏆 LOGROS</h3>
+      <p id="castleAchievements">Todavía no hay logros.</p>
+      <p id="castleBossCount">Jefes derrotados: 0</p>
+    </div>
+  `;
+
+  document.querySelector(".castle-hud").after(extras);
+
+  $("castleMapSelect").addEventListener("change", event => {
+    selectedMap = event.target.value;
+    applyMap();
+  });
+
+  document.querySelectorAll(".power-button").forEach(button => {
+    button.addEventListener("click", () => {
+      activePower = button.dataset.power;
+      document.querySelectorAll(".power-button")
+        .forEach(b => b.classList.toggle("selected", b === button));
+      $("powerStatus").textContent = "Poder seleccionado: " + button.textContent;
+    });
+  });
+
+  $("castleSpecialButton").textContent = "💥 PODER [L]";
+}
+
+createExtras();
+
+function applyMap() {
+  const map = maps[selectedMap];
+  arena.style.background = map.sky;
+  const ground = arena.querySelector(".castle-ground");
+  ground.style.background = map.ground;
+  ground.querySelector(".ground-grass").style.background =
+    `repeating-linear-gradient(90deg,${map.grass} 0 18px,#668d49 18px 35px)`;
+  status("Mapa: " + map.name);
+}
+
 function updateHUD() {
-  $("castleHealth").textContent = castleHealth;
+  $("castleHealth").textContent = Math.ceil(castleHealth);
   $("castleCoins").textContent = coins;
   $("castleWave").textContent =
     mode === "story" ? `${wave} / 10` : wave;
@@ -62,6 +186,8 @@ function updateHUD() {
     allies.filter(a => a.health > 0).length;
   $("castleEnemyCount").textContent =
     enemies.filter(e => e.health > 0).length;
+  $("castleBossCount").textContent =
+    "Jefes derrotados: " + bossesDefeated;
 }
 
 function status(message) {
@@ -70,7 +196,6 @@ function status(message) {
 
 function chooseMode(newMode) {
   if (playing) return;
-
   mode = newMode;
   $("storyModeButton").classList.toggle("selected", mode === "story");
   $("survivalModeButton").classList.toggle("selected", mode === "survival");
@@ -83,16 +208,17 @@ function clearGame() {
   allies = [];
   enemies = [];
   projectiles = [];
-
   defensesLayer.innerHTML = "";
   enemiesLayer.innerHTML = "";
   projectilesLayer.innerHTML = "";
   effectsLayer.innerHTML = "";
 
+  const oldChest = document.querySelector(".castle-chest");
+  if (oldChest) oldChest.remove();
+
   $("monsterHealthFill").style.width = "0%";
   $("monsterHealthText").textContent = "Sin enemigos";
-  $("castleShopMessage").textContent =
-    "Elige un defensor para colocarlo en el campo.";
+  $("castleShopMessage").textContent = "Elige un defensor para colocarlo en el campo.";
 
   document.querySelectorAll(".defense-option")
     .forEach(button => button.classList.remove("selected"));
@@ -100,7 +226,6 @@ function clearGame() {
 
 function startGame() {
   if (gameLoop) clearInterval(gameLoop);
-
   clearGame();
 
   playing = true;
@@ -108,6 +233,12 @@ function startGame() {
   coins = 180;
   castleHealth = 100;
   score = 0;
+  kills = 0;
+  bossesDefeated = 0;
+  chestsOpened = 0;
+  questProgress = 0;
+  achievements.clear();
+  nextId = 1;
 
   spawnQueue = 0;
   spawnTimer = 0;
@@ -115,15 +246,15 @@ function startGame() {
   defendTimer = 0;
   specialCooldown = 0;
   attackCooldown = 0;
+  freezeTimer = 0;
   selectedDefense = null;
 
   $("startGameButton").textContent = "REINICIAR PARTIDA ↻";
-
   arena.scrollLeft = 0;
 
   updateHUD();
+  updateQuest();
   nextWave();
-
   gameLoop = setInterval(updateGame, 40);
 }
 
@@ -139,58 +270,64 @@ function nextWave() {
 
   wave++;
   spawnQueue = Math.min(wave, 7);
-  spawnTimer = 0;
+  spawnTimer = 500;
   waveDelay = 0;
 
-  status(
-    mode === "story"
-      ? `¡OLEADA ${wave} DE 10! ¡Defiende el castillo!`
-      : `¡OLEADA ${wave}! ¡La supervivencia continúa!`
-  );
-
+  status(`¡OLEADA ${wave}${mode === "story" ? " DE 10" : ""}! ¡Defiende el castillo!`);
   updateHUD();
+
+  if (wave % 2 === 0) {
+    setTimeout(() => {
+      if (playing && wave % 2 === 0) showChest();
+    }, 1200);
+  }
 }
 
 function spawnEnemy() {
-  const boss = mode === "story" && wave === 10;
+  const boss = wave % 5 === 0;
   const power = 1 + Math.max(0, wave - 1) * 0.22;
 
   const types = [
-    { icon: "👾", name: "Goblin", health: 65, damage: 7, speed: 0.8 },
-    { icon: "👹", name: "Orco", health: 115, damage: 11, speed: 0.55 },
+    { icon: "👾", name: "Goblin", health: 65, damage: 7, speed: .8 },
+    { icon: "👹", name: "Orco", health: 115, damage: 11, speed: .55 },
     { icon: "💀", name: "Esqueleto", health: 80, damage: 8, speed: 1.05 },
     { icon: "👻", name: "Fantasma", health: 70, damage: 6, speed: 1.2 },
-    { icon: "🧟", name: "Zombi", health: 145, damage: 13, speed: 0.45 }
+    { icon: "🧟", name: "Zombi", health: 145, damage: 13, speed: .45 }
+  ];
+
+  const bosses = [
+    { icon: "🐲", name: "DRAGÓN REY", health: 950, damage: 25, speed: .38 },
+    { icon: "👑", name: "REY OSCURO", health: 1250, damage: 29, speed: .32 },
+    { icon: "🦇", name: "SEÑOR DE LAS SOMBRAS", health: 1450, damage: 32, speed: .42 }
   ];
 
   const type = boss
-    ? { icon: "🐲", name: "DRAGÓN FINAL", health: 950, damage: 25, speed: 0.38 }
+    ? bosses[(Math.floor(wave / 5) - 1) % bosses.length]
     : types[Math.floor(Math.random() * types.length)];
 
-  const health = Math.round(type.health * power * (boss ? 1 : 1));
-
+  const health = Math.round(type.health * power);
   const element = document.createElement("div");
-  element.className = "castle-monster";
+  element.className = "castle-monster" + (boss ? " castle-boss" : "");
   element.innerHTML = `
-    <div class="enemy-health">
-      <div class="enemy-health-fill"></div>
-    </div>
+    <div class="enemy-health"><div class="enemy-health-fill"></div></div>
     <span>${type.icon}</span>
   `;
 
   enemiesLayer.appendChild(element);
 
   const enemy = {
+    id: nextId++,
     x: arena.clientWidth - 80 + Math.random() * 20,
     health,
     maxHealth: health,
     damage: type.damage * power,
-    speed: type.speed * (1 + Math.max(0, wave - 7) * 0.07),
+    speed: type.speed * (1 + Math.max(0, wave - 7) * .07),
     attackTimer: 0,
-    shootTimer: 1000 + Math.random() * 1800,
+    shootTimer: 1300 + Math.random() * 1200,
     element,
     name: type.name,
-    boss
+    boss,
+    frozen: false
   };
 
   enemies.push(enemy);
@@ -199,18 +336,13 @@ function spawnEnemy() {
 
 function renderEnemy(enemy) {
   enemy.element.style.left = enemy.x + "px";
-
   const fill = enemy.element.querySelector(".enemy-health-fill");
-  if (fill) {
-    fill.style.width =
-      Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
-  }
+  if (fill) fill.style.width = Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
 }
 
 function buyDefense(type) {
   if (!playing) {
-    $("castleShopMessage").textContent =
-      "¡Primero comienza una partida!";
+    $("castleShopMessage").textContent = "¡Primero comienza una partida!";
     return;
   }
 
@@ -223,12 +355,8 @@ function buyDefense(type) {
   }
 
   selectedDefense = type;
-
   document.querySelectorAll(".defense-option").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.defense === type
-    );
+    button.classList.toggle("selected", button.dataset.defense === type);
   });
 
   $("castleShopMessage").textContent =
@@ -236,10 +364,89 @@ function buyDefense(type) {
 }
 
 document.querySelectorAll(".defense-option").forEach(button => {
-  button.addEventListener("click", () => {
-    buyDefense(button.dataset.defense);
-  });
+  button.addEventListener("click", () => buyDefense(button.dataset.defense));
 });
+
+function placeAlly(type, x) {
+  const data = unitTypes[type];
+  coins -= data.cost;
+
+  const element = document.createElement("div");
+  element.className = "castle-unit";
+  element.innerHTML = `
+    <div class="unit-health"><div class="unit-health-fill"></div></div>
+    <span>${data.icon}</span>
+  `;
+
+  defensesLayer.appendChild(element);
+
+  const ally = {
+    id: nextId++,
+    type,
+    x,
+    level: 1,
+    health: data.health,
+    maxHealth: data.health,
+    damage: data.damage,
+    range: data.range,
+    cooldown: data.cooldown,
+    timer: 400,
+    element
+  };
+
+  element.title = "Clic para mejorar (" + upgradeCost(ally) + " monedas)";
+  element.addEventListener("click", event => {
+    event.stopPropagation();
+    upgradeAlly(ally);
+  });
+
+  allies.push(ally);
+  renderAlly(ally);
+  selectedDefense = null;
+
+  document.querySelectorAll(".defense-option")
+    .forEach(button => button.classList.remove("selected"));
+
+  $("castleShopMessage").textContent =
+    `${data.name} colocado. ¡Haz clic sobre él para mejorarlo!`;
+  updateHUD();
+}
+
+function upgradeCost(ally) {
+  return 65 * ally.level;
+}
+
+function upgradeAlly(ally) {
+  if (!playing || ally.health <= 0) return;
+
+  const cost = upgradeCost(ally);
+  if (ally.level >= 5) {
+    $("castleShopMessage").textContent = "¡Este aliado ya alcanzó el nivel máximo!";
+    return;
+  }
+
+  if (coins < cost) {
+    $("castleShopMessage").textContent = `Necesitas ${cost} monedas para mejorarlo.`;
+    return;
+  }
+
+  coins -= cost;
+  ally.level++;
+  ally.maxHealth = Math.round(ally.maxHealth * 1.25);
+  ally.health = Math.min(ally.maxHealth, Math.round(ally.health * 1.3));
+  ally.damage = Math.round(ally.damage * 1.35);
+  ally.range += 20;
+  ally.cooldown = Math.max(350, ally.cooldown * .92);
+
+  ally.element.querySelector("span").textContent =
+    unitTypes[ally.type].icon + "⭐";
+  ally.element.title = `Nivel ${ally.level} · Mejorar: ${upgradeCost(ally)} monedas`;
+
+  renderAlly(ally);
+  status(`${unitTypes[ally.type].name} mejorado al nivel ${ally.level}.`);
+  createEffect(ally.x, "⭐");
+  updateHUD();
+}
 
 arena.addEventListener("click", event => {
   if (!playing || !selectedDefense) return;
@@ -253,59 +460,23 @@ arena.addEventListener("click", event => {
     return;
   }
 
-  const data = unitTypes[selectedDefense];
+  if (allies.some(a => Math.abs(a.x - x) < 35 && a.health > 0)) {
+    $("castleShopMessage").textContent = "Hay un aliado muy cerca. Elige otro lugar.";
+    return;
+  }
 
-  if (coins < data.cost) {
+  if (coins < unitTypes[selectedDefense].cost) {
     $("castleShopMessage").textContent = "¡No tienes suficientes monedas!";
     return;
   }
 
-  coins -= data.cost;
-
-  const element = document.createElement("div");
-  element.className = "castle-unit";
-  element.innerHTML = `
-    <div class="unit-health">
-      <div class="unit-health-fill"></div>
-    </div>
-    <span>${data.icon}</span>
-  `;
-
-  defensesLayer.appendChild(element);
-
-  const ally = {
-    type: selectedDefense,
-    x,
-    health: data.health,
-    maxHealth: data.health,
-    damage: data.damage,
-    range: data.range,
-    cooldown: data.cooldown,
-    timer: Math.random() * 300,
-    element
-  };
-
-  allies.push(ally);
-  renderAlly(ally);
-  selectedDefense = null;
-
-  document.querySelectorAll(".defense-option")
-    .forEach(button => button.classList.remove("selected"));
-
-  $("castleShopMessage").textContent =
-    `${data.name} colocado en el campo.`;
-
-  updateHUD();
+  placeAlly(selectedDefense, x);
 });
 
 function renderAlly(ally) {
   ally.element.style.left = ally.x + "px";
-
   const fill = ally.element.querySelector(".unit-health-fill");
-  if (fill) {
-    fill.style.width =
-      Math.max(0, ally.health / ally.maxHealth * 100) + "%";
-  }
+  if (fill) fill.style.width = Math.max(0, ally.health / ally.maxHealth * 100) + "%";
 }
 
 function createProjectile(x, target, damage, kind, owner) {
@@ -314,12 +485,7 @@ function createProjectile(x, target, damage, kind, owner) {
   projectilesLayer.appendChild(element);
 
   projectiles.push({
-    x,
-    target,
-    damage,
-    kind,
-    owner,
-    element,
+    x, target, damage, kind, owner, element,
     speed: owner === "enemy" ? -7 : kind === "cannon" ? 5 : 8
   });
 }
@@ -330,9 +496,7 @@ function createEffect(x, symbol = "💥") {
   element.textContent = symbol;
   element.style.left = x + "px";
   element.style.top = "340px";
-
   effectsLayer.appendChild(element);
-
   setTimeout(() => element.remove(), 500);
 }
 
@@ -344,12 +508,19 @@ function damageEnemy(enemy, damage) {
 
   if (enemy.health <= 0) {
     enemy.health = 0;
+    kills++;
+    questProgress++;
     coins += enemy.boss ? 150 : 22;
     score += enemy.boss ? 500 : 100;
 
+    if (enemy.boss) {
+      bossesDefeated++;
+      unlockAchievement("Cazajefes");
+    }
+
     createEffect(enemy.x, "💥");
     enemy.element.remove();
-    enemy.element = document.createElement("div");
+    updateQuest();
   }
 }
 
@@ -358,7 +529,6 @@ function updateAllies() {
     if (ally.health <= 0) continue;
 
     ally.timer -= 40;
-    const data = unitTypes[ally.type];
 
     const target = enemies
       .filter(e => e.health > 0 && e.x > ally.x - 15)
@@ -371,13 +541,8 @@ function updateAllies() {
       if (ally.type === "warrior" || ally.type === "guardian") {
         damageEnemy(target, ally.damage);
       } else {
-        createProjectile(
-          ally.x + 20,
-          target,
-          ally.damage,
-          data.projectile,
-          "ally"
-        );
+        createProjectile(ally.x + 20, target, ally.damage,
+          unitTypes[ally.type].projectile, "ally");
       }
     }
 
@@ -386,7 +551,6 @@ function updateAllies() {
 
   allies = allies.filter(ally => {
     if (ally.health > 0) return true;
-
     ally.element.remove();
     createEffect(ally.x, "💫");
     return false;
@@ -400,10 +564,11 @@ function updateEnemies() {
     enemy.attackTimer -= 40;
     enemy.shootTimer -= 40;
 
+    if (freezeTimer > 0) continue;
+
     const target = allies
-      .filter(a => a.health > 0 && a.x < enemy.x)
-      .filter(a => enemy.x - a.x < 75)
-      .sort((a, b) => enemy.x - a.x - (enemy.x - b.x))[0];
+      .filter(a => a.health > 0 && a.x < enemy.x && enemy.x - a.x < 75)
+      .sort((a, b) => b.x - a.x)[0];
 
     if (target) {
       if (enemy.attackTimer <= 0) {
@@ -414,8 +579,7 @@ function updateEnemies() {
     } else if (enemy.x <= 250) {
       if (enemy.attackTimer <= 0) {
         enemy.attackTimer = 1000;
-        castleHealth -= Math.ceil(enemy.damage);
-        if (defendTimer > 0) castleHealth += Math.ceil(enemy.damage * 0.5);
+        castleHealth -= enemy.damage * (defendTimer > 0 ? .5 : 1);
         createEffect(220, "💥");
       }
     } else {
@@ -424,16 +588,13 @@ function updateEnemies() {
 
     if (enemy.shootTimer <= 0 && enemy.x > 260) {
       enemy.shootTimer = 2600 + Math.random() * 1000;
-      createProjectile(enemy.x - 15, null, enemy.damage * 0.55, "enemy-shot", "enemy");
+      createProjectile(enemy.x - 15, null, enemy.damage * .55, "enemy-shot", "enemy");
     }
 
     renderEnemy(enemy);
   }
 
-  enemies = enemies.filter(enemy => {
-    if (enemy.health > 0) return true;
-    return false;
-  });
+  enemies = enemies.filter(enemy => enemy.health > 0);
 }
 
 function updateProjectiles() {
@@ -444,7 +605,6 @@ function updateProjectiles() {
 
     if (projectile.owner === "ally") {
       const target = projectile.target;
-
       if (target && target.health > 0 && projectile.x >= target.x) {
         damageEnemy(target, projectile.damage);
         projectile.remove = true;
@@ -454,15 +614,14 @@ function updateProjectiles() {
     } else {
       const target = allies
         .filter(a => a.health > 0 && a.x < projectile.x)
-        .sort((a, b) => projectile.x - a.x - (projectile.x - b.x))[0];
+        .sort((a, b) => b.x - a.x)[0];
 
       if (target && projectile.x <= target.x) {
         target.health -= projectile.damage;
         createEffect(target.x, "💥");
         projectile.remove = true;
       } else if (projectile.x <= 230) {
-        castleHealth -= Math.ceil(projectile.damage);
-        if (defendTimer > 0) castleHealth += Math.ceil(projectile.damage * 0.5);
+        castleHealth -= projectile.damage * (defendTimer > 0 ? .5 : 1);
         createEffect(220, "💥");
         projectile.remove = true;
       }
@@ -482,7 +641,6 @@ function updateProjectiles() {
 
 function manualAttack() {
   if (!playing || attackCooldown > 0) return;
-
   attackCooldown = 700;
 
   const target = enemies
@@ -501,9 +659,8 @@ $("castleAttackButton").addEventListener("click", manualAttack);
 
 function defendCastle() {
   if (!playing) return;
-
   defendTimer = 5000;
-  status("¡Escudo mágico activado! El castillo recibe menos daño.");
+  status("¡Escudo mágico activado! Daño reducido durante 5 segundos.");
   createEffect(220, "🛡️");
 }
 
@@ -514,17 +671,79 @@ function specialAttack() {
 
   specialCooldown = 15000;
 
-  for (const enemy of enemies) {
-    if (enemy.health > 0) {
-      damageEnemy(enemy, 65);
-    }
+  if (activePower === "meteor") {
+    enemies.forEach(enemy => {
+      if (enemy.health > 0) damageEnemy(enemy, 65);
+    });
+    status("☄️ ¡Lluvia de meteoritos!");
+    createEffect(arena.clientWidth / 2, "☄️");
   }
 
-  status("¡PODER ESPECIAL! ¡Explosión mágica!");
-  createEffect(900, "🌟");
+  if (activePower === "lightning") {
+    const targets = enemies.filter(e => e.health > 0)
+      .sort((a, b) => a.x - b.x).slice(0, 3);
+
+    targets.forEach(enemy => damageEnemy(enemy, 130));
+    status("⚡ ¡Rayos mágicos!");
+    targets.forEach(enemy => createEffect(enemy.x, "⚡"));
+  }
+
+  if (activePower === "freeze") {
+    freezeTimer = 5000;
+    enemies.forEach(enemy => {
+      enemy.element.classList.add("castle-frozen");
+    });
+    status("❄️ ¡Todos los monstruos están congelados!");
+  }
 }
 
 $("castleSpecialButton").addEventListener("click", specialAttack);
+
+function showChest() {
+  if (!playing || document.querySelector(".castle-chest")) return;
+
+  const chest = document.createElement("button");
+  chest.className = "castle-chest";
+  chest.textContent = "🎁 ¡ABRIR COFRE!";
+  arena.appendChild(chest);
+
+  chest.addEventListener("click", () => {
+    if (!playing) return;
+
+    const reward = 70 + Math.floor(Math.random() * 100);
+    coins += reward;
+    chestsOpened++;
+    chest.remove();
+
+    status(`🎁 ¡Cofre abierto! Ganaste ${reward} monedas.`);
+    createEffect(arena.clientWidth / 2, "💰");
+
+    if (chestsOpened >= 3) unlockAchievement("Cazatesoros");
+    updateHUD();
+  });
+}
+
+function updateQuest() {
+  const goal = 10;
+  $("castleQuest").textContent = "Derrota 10 monstruos.";
+  $("castleQuestProgress").textContent = `Progreso: ${Math.min(goal, questProgress)} / ${goal}`;
+
+  if (questProgress >= goal) {
+    $("castleQuest").textContent = "¡Misión completada! Recompensa: 150 monedas.";
+    if (!achievements.has("Misionera")) {
+      coins += 150;
+      unlockAchievement("Misionera");
+    }
+  }
+}
+
+function unlockAchievement(name) {
+  if (achievements.has(name)) return;
+  achievements.add(name);
+  $("castleAchievements").textContent = [...achievements].join(" · ");
+  $("castleAchievements").classList.add("castle-achievement");
+  status("🏆 ¡Nuevo logro: " + name + "!");
+}
 
 function finishGame(victory) {
   playing = false;
@@ -532,13 +751,15 @@ function finishGame(victory) {
   gameLoop = null;
 
   if (victory) {
-    status("🏆 ¡VICTORIA! ¡Has defendido el castillo en las 10 oleadas!");
-    createEffect(900, "👑");
+    status(`🏆 ¡VICTORIA! Defendiste el reino. Puntuación: ${score}`);
+    unlockAchievement("Salvadora del reino");
+    coins += 300;
   } else {
-    status(`💔 ¡El castillo cayó! Llegaste a la oleada ${wave}. Puntuación: ${score}`);
+    status(`💔 ¡El castillo cayó! Oleada ${wave}. Puntuación: ${score}`);
   }
 
   $("startGameButton").textContent = "JUGAR OTRA VEZ ↻";
+  updateHUD();
 }
 
 function updateGame() {
@@ -547,7 +768,8 @@ function updateGame() {
   if (spawnQueue > 0) {
     spawnTimer -= 40;
 
-    if (spawnTimer <= 0) {
+    const aliveCount = enemies.filter(e => e.health > 0).length;
+    if (spawnTimer <= 0 && aliveCount < 7) {
       spawnEnemy();
       spawnQueue--;
       spawnTimer = 1100;
@@ -561,6 +783,17 @@ function updateGame() {
   if (defendTimer > 0) defendTimer -= 40;
   if (specialCooldown > 0) specialCooldown -= 40;
   if (attackCooldown > 0) attackCooldown -= 40;
+  if (freezeTimer > 0) {
+    freezeTimer -= 40;
+    if (freezeTimer <= 0) {
+      enemies.forEach(enemy => enemy.element.classList.remove("castle-frozen"));
+      status("¡Los monstruos vuelven a moverse!");
+    }
+  }
+
+  $("powerStatus").textContent = specialCooldown > 0
+    ? `Poder recargando: ${Math.ceil(specialCooldown / 1000)} s`
+    : "Poder listo. Pulsa L para usarlo.";
 
   if (castleHealth <= 0) {
     castleHealth = 0;
@@ -595,16 +828,38 @@ function updateGame() {
     $("monsterHealthText").textContent = "Sin enemigos";
   }
 
+  if (kills >= 25) unlockAchievement("Cazamonstruos");
+  if (wave >= 10 && castleHealth >= 80) unlockAchievement("Defensa perfecta");
+
   updateHUD();
-  document.addEventListener("keydown", event => {
+}
+
+document.addEventListener("keydown", event => {
   if (event.repeat) return;
 
   const key = event.key.toLowerCase();
-
   if (key === "j") manualAttack();
   if (key === "k") defendCastle();
   if (key === "l") specialAttack();
-});
-}
 
+  if (key === "f") {
+    const target = document.querySelector(".castle-game");
+    if (!document.fullscreenElement) {
+      target.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+});
+
+$("castleFullscreenButton")?.addEventListener("click", () => {
+  const target = document.querySelector(".castle-game");
+  if (!document.fullscreenElement) {
+    target.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+});
+
+applyMap();
 updateHUD();
