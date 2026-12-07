@@ -528,7 +528,10 @@ function attackEnemy() {
     return;
   }
 
-  const damage = game.attack + Math.floor(Math.random() * 6);
+  const damage = game.attack + (game.bonusAttack || 0) +
+  Math.floor(Math.random() * 6);
+
+game.bonusAttack = 0;
   game.enemy.health -= damage;
 
   message(`¡Impacto! Has causado ${damage} puntos de daño.`);
@@ -551,7 +554,15 @@ function enemyTurn() {
     game.enemy.attack - game.defense + Math.floor(Math.random() * 4)
   );
 
-  game.health = Math.max(0, game.health - damage);
+  if (game.shieldNextHit) {
+  game.shieldNextHit = false;
+  message("🛡️ ¡La Guardiana bloqueó el ataque!");
+  log("El escudo absorbió todo el daño.");
+  updateStats();
+  return;
+}
+
+game.health = Math.max(0, game.health - damage);
 
   message(`${game.enemy.name} respondió. Perdiste ${damage} puntos de vida.`);
   log(`Recibiste ${damage} de daño.`);
