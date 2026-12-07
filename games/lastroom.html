@@ -41,6 +41,9 @@
           <p>⭐ Nivel: <b id="level">1</b></p>
           <p>🪙 Monedas: <b id="coins">0</b></p>
         </div>
+         <button id="openCharacterShop" class="shop-open-button">
+          🛍️ TIENDA DE PERSONAJES
+        </button>
       </aside>
 
       <section class="dungeon-center">
@@ -104,6 +107,20 @@
 
     </section>
 
+        <section id="characterShop" class="shop-overlay" aria-hidden="true">
+      <div class="shop-window">
+        <button id="closeCharacterShop" class="shop-close">✕</button>
+        <p class="shop-kicker">M&M ARCADE WORLD</p>
+        <h2>REFUGIO DE AVENTUREROS</h2>
+        <p class="shop-description">
+          Elige tu próximo personaje. Cada uno tiene una habilidad única.
+        </p>
+        <p class="shop-wallet">🪙 MONEDAS: <b id="shopCoins">0</b></p>
+        <div id="characterCards" class="character-cards"></div>
+        <p class="shop-help">Pulsa Q durante la aventura para usar tu habilidad.</p>
+      </div>
+    </section>
+    
     <footer>
       M&M ARCADE WORLD · CADA HABITACIÓN ESCONDE UNA HISTORIA
     </footer>
