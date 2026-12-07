@@ -207,11 +207,11 @@ function addSpecial(type, amount = 1) {
   let placed = 0;
   let attempts = 0;
 
-  while (placed < amount && attempts < 300) {
+  while (placed < amount && attempts < 500) {
     attempts++;
 
-    const x = 1 + Math.floor(Math.random() * 7);
-    const y = 1 + Math.floor(Math.random() * 7);
+    const x = 1 + Math.floor(Math.random() * (SIZE - 2));
+    const y = 1 + Math.floor(Math.random() * (SIZE - 2));
 
     if (
       game.map[y][x].type === "floor" &&
