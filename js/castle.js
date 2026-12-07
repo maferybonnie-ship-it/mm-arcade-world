@@ -181,7 +181,7 @@ function spawnEnemy() {
   enemiesLayer.appendChild(element);
 
   const enemy = {
-    x: 1770 + Math.random() * 35,
+    x: arena.clientWidth - 80 + Math.random() * 20,
     health,
     maxHealth: health,
     damage: type.damage * power,
@@ -247,7 +247,7 @@ arena.addEventListener("click", event => {
   const rect = arena.getBoundingClientRect();
   const x = event.clientX - rect.left;
 
-  if (x < 270 || x > 1450) {
+  if (x < 270 || x > arena.clientWidth - 80) {
     $("castleShopMessage").textContent =
       "Coloca tus aliados entre el castillo y la zona enemiga.";
     return;
@@ -468,7 +468,7 @@ function updateProjectiles() {
       }
     }
 
-    if (projectile.x < 0 || projectile.x > 1900) {
+    if (projectile.x < 0 || projectile.x > arena.clientWidth) {
       projectile.remove = true;
     }
   }
