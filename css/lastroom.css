@@ -1271,3 +1271,38 @@ footer {
   min-width: 48px;
   text-align: center;
 }
+
+/* ===== FIX: RECUPERAR SCROLL DEL JUEGO ===== */
+
+@media (min-width: 901px) {
+  html,
+  body {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .dungeon-game {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+  }
+
+  .game-layout {
+    flex: none !important;
+    min-height: auto !important;
+  }
+
+  .dungeon-center {
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .dungeon-map {
+    flex: none !important;
+    height: min(68vh, 720px) !important;
+    min-height: 520px !important;
+    overflow: auto !important;
+  }
+}
