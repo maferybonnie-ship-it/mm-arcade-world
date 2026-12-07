@@ -132,7 +132,74 @@ function updateStats() {
   document.getElementById("level").textContent = game.level;
   document.getElementById("coins").textContent = game.coins;
   document.getElementById("roomName").textContent = game.roomName;
+}function renderCharacterShop() {
+  const container = document.getElementById("characterCards");
+  const shopCoins = document.getElementById("shopCoins");
+
+  if (!container || !shopCoins) return;
+
+  shopCoins.textContent = game.coins;
+  container.innerHTML = "";
+
+  characters.forEach(character => {
+    const unlocked = unlockedCharacters.includes(character.id);
+    const selected = currentCharacter === character.id;
+
+    const card = document.createElement("div");
+    card.className = "character-card";
+
+    card.innerHTML = `
+      <h3>${character.icon} ${character.name}</h3>
+      <p>${character.description}</p>
+      <p>✨ ${character.skill}</p>
+      <p>🪙 ${character.price}</p>
+      <button>
+        ${selected ? "SELECCIONADO" : unlocked ? "ELEGIR" : "COMPRAR"}
+      </button>
+    `;
+
+    const button = card.querySelector("button");
+
+    button.disabled = selected;
+
+    button.addEventListener("click", () => {
+      if (unlocked) {
+        currentCharacter = character.id;
+        localStorage.setItem("lastroom_character", currentCharacter);
+      } else {
+        if (game.coins < character.price) {
+          alert("¡No tienes suficientes monedas!");
+          return;
+        }
+
+        game.coins -= character.price;
+        unlockedCharacters.push(character.id);
+
+        localStorage.setItem(
+          "lastroom_unlocked",
+          JSON.stringify(unlockedCharacters)
+        );
+
+        currentCharacter = character.id;
+        localStorage.setItem("lastroom_character", currentCharacter);
+      }
+
+      updateStats();
+      renderCharacterShop();
+    });
+
+    container.appendChild(card);
+  });
 }
+
+document.getElementById("openCharacterShop")?.addEventListener("click", () => {
+  document.getElementById("characterShop").classList.add("open");
+  renderCharacterShop();
+});
+
+document.getElementById("closeCharacterShop")?.addEventListener("click", () => {
+  document.getElementById("characterShop").classList.remove("open");
+});
 
 function addSpecial(type, amount = 1) {
   let placed = 0;
