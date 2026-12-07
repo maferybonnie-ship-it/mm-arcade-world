@@ -1,94 +1,186 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Defend the Castle | M&M Arcade World</title>
+  <title>Defend the Castle: Mafer Edition</title>
   <link rel="stylesheet" href="../css/castle.css">
 </head>
 <body>
+
   <main class="castle-game">
 
     <header class="castle-header">
-      <a href="../pages/menu.html" class="back-button">← VOLVER</a>
-      <h1>DEFEND THE CASTLE</h1>
-      <p>MAFER EDITION</p>
+      <a href="../index.html" class="back-button">← ARCADE</a>
+      <div>
+        <p class="eyebrow">M&M ARCADE WORLD</p>
+        <h1>DEFEND THE CASTLE</h1>
+        <p class="subtitle">MAFER EDITION</p>
+      </div>
     </header>
 
     <section class="castle-intro">
-      <h2>🏰 PROTECT YOUR KINGDOM</h2>
-      <p>¡Construye tus defensas y protege el reino!</p>
-      <button id="startCastleButton">START GAME</button>
+      <h2>¡Protege el reino!</h2>
+      <p>Construye tu ejército, coloca tus defensores y detén a los monstruos.</p>
+
+      <div class="castle-mode-selection">
+        <button class="mode-button selected" id="storyModeButton">
+          <span>🏰</span>
+          <strong>MODO HISTORIA</strong>
+          <small>10 oleadas · Jefe final</small>
+        </button>
+
+        <button class="mode-button" id="survivalModeButton">
+          <span>♾️</span>
+          <strong>SUPERVIVENCIA</strong>
+          <small>Oleadas infinitas</small>
+        </button>
+      </div>
+
+      <button id="startGameButton" class="start-game-button">
+        COMENZAR PARTIDA ▶
+      </button>
     </section>
 
     <section class="castle-hud">
-      <div>❤️ CASTILLO: <span id="castleHealth">100</span></div>
-      <div>⭐ NIVEL: <span id="castleLevel">1</span>/20</div>
-      <div>🪙 MONEDAS: <span id="castleCoins">0</span></div>
-    </section>
-
-    <section class="castle-arena" id="castleArena">
-      <div class="castle-sky">
-        <span class="castle-cloud cloud-one">☁</span>
-        <span class="castle-cloud cloud-two">☁</span>
+      <div class="hud-item">
+        <span>❤️ CASTILLO</span>
+        <strong id="castleHealth">100</strong>
       </div>
-
-      <div class="pixel-castle">
-        <div class="castle-tower tower-left"></div>
-        <div class="castle-tower tower-right"></div>
-        <div class="castle-wall"></div>
-        <div class="castle-door"></div>
-        <div class="castle-window window-left"></div>
-        <div class="castle-window window-right"></div>
+      <div class="hud-item">
+        <span>🪙 MONEDAS</span>
+        <strong id="castleCoins">180</strong>
       </div>
-
-      <div id="castleDefenses"></div>
-      <div id="castleProjectiles"></div>
-      <div id="castleEnemies"></div>
-
-      <div class="castle-ground">
-        <div class="ground-line"></div>
+      <div class="hud-item">
+        <span>🌊 OLEADA</span>
+        <strong id="castleWave">0 / 10</strong>
+      </div>
+      <div class="hud-item">
+        <span>🛡️ ALIADOS</span>
+        <strong id="castleAllyCount">0</strong>
+      </div>
+      <div class="hud-item">
+        <span>👾 MONSTRUOS</span>
+        <strong id="castleEnemyCount">0</strong>
       </div>
     </section>
 
-    <section class="enemy-status">
-      <span>👾 VIDA DEL MONSTRUO</span>
-      <div class="enemy-health-bar">
-        <div id="enemyHealthFill"></div>
+    <section class="castle-game-layout">
+
+      <div class="castle-arena-scroll" id="castleArenaScroll">
+        <div class="castle-arena" id="castleArena">
+
+          <div class="castle-sky">
+            <div class="pixel-moon"></div>
+            <div class="pixel-cloud cloud-one"></div>
+            <div class="pixel-cloud cloud-two"></div>
+            <div class="castle-stars">✦　✧　✦　✧　✦</div>
+          </div>
+
+          <div class="castle-background">
+            <div class="background-mountain mountain-one"></div>
+            <div class="background-mountain mountain-two"></div>
+          </div>
+
+          <div class="castle-building" id="castleBuilding">
+            <div class="castle-flag">♛</div>
+            <div class="castle-tower tower-left"></div>
+            <div class="castle-tower tower-right"></div>
+            <div class="castle-wall"></div>
+            <div class="castle-door"></div>
+            <div class="castle-window window-left"></div>
+            <div class="castle-window window-right"></div>
+          </div>
+
+          <div class="castle-defenses" id="castleDefenses"></div>
+          <div class="castle-projectiles" id="castleProjectiles"></div>
+          <div class="castle-enemies" id="castleEnemies"></div>
+          <div class="castle-effects" id="castleEffects"></div>
+
+          <div class="castle-ground">
+            <div class="ground-grass"></div>
+          </div>
+
+          <div class="arena-label castle-label">CASTILLO</div>
+          <div class="arena-label enemy-label">ZONA ENEMIGA</div>
+
+        </div>
       </div>
-      <strong id="enemyHealthText">0 / 0</strong>
-    </section>
 
-    <section class="castle-shop">
-      <h2>🛡️ TIENDA DE DEFENSAS</h2>
-      <p>Elige una defensa y pulsa un espacio del suelo para colocarla.</p>
+      <section class="castle-status">
+        <p id="castleStatus">Selecciona un modo y comienza la partida.</p>
+        <div class="monster-health-container">
+          <span>MONSTRUO OBJETIVO</span>
+          <div class="monster-health-track">
+            <div id="monsterHealthFill"></div>
+          </div>
+          <small id="monsterHealthText">Sin enemigos</small>
+        </div>
+      </section>
 
-      <div class="defense-options">
-        <button class="defense-option" data-defense="archer">
-          🏹 ARQUERA
-          <small>30 monedas</small>
-        </button>
+      <section class="castle-shop">
+        <div class="shop-heading">
+          <h2>⚔️ TIENDA DE DEFENSORES</h2>
+          <p>Compra aliados y colócalos en el campo de batalla.</p>
+        </div>
 
-        <button class="defense-option" data-defense="cannon">
-          💣 CAÑÓN
-          <small>50 monedas</small>
-        </button>
+        <div class="castle-shop-items">
 
-        <button class="defense-option" data-defense="magic">
-          🔮 MAGIA
-          <small>70 monedas</small>
-        </button>
-      </div>
-    </section>
+          <button class="defense-option" data-defense="archer">
+            <span class="defense-icon">🏹</span>
+            <strong>ARQUERA</strong>
+            <small>Ataca desde lejos</small>
+            <b>60 🪙</b>
+          </button>
 
-    <section class="castle-controls">
-      <button id="attackCastleButton">⚔️ ATTACK</button>
-      <button id="defendCastleButton">🛡️ DEFEND</button>
-      <button id="specialCastleButton">✨ SPECIAL</button>
-    </section>
+          <button class="defense-option" data-defense="warrior">
+            <span class="defense-icon">⚔️</span>
+            <strong>GUERRERO</strong>
+            <small>Combate cuerpo a cuerpo</small>
+            <b>75 🪙</b>
+          </button>
 
-    <section class="castle-message" id="castleMessage">
-      PREPÁRATE PARA DEFENDER EL REINO
+          <button class="defense-option" data-defense="cannon">
+            <span class="defense-icon">💣</span>
+            <strong>CAÑÓN</strong>
+            <small>Daño explosivo</small>
+            <b>110 🪙</b>
+          </button>
+
+          <button class="defense-option" data-defense="mage">
+            <span class="defense-icon">🔮</span>
+            <strong>HECHICERA</strong>
+            <small>Magia de gran alcance</small>
+            <b>95 🪙</b>
+          </button>
+
+          <button class="defense-option" data-defense="guardian">
+            <span class="defense-icon">🛡️</span>
+            <strong>GUARDIÁN</strong>
+            <small>Resiste mucho daño</small>
+            <b>130 🪙</b>
+          </button>
+
+        </div>
+
+        <p id="castleShopMessage">Elige un defensor para colocarlo en el campo.</p>
+      </section>
+
+      <section class="castle-controls">
+        <button id="castleAttackButton">⚔️ ATAQUE</button>
+        <button id="castleDefendButton">🛡️ DEFENDER</button>
+        <button id="castleSpecialButton">💥 PODER ESPECIAL</button>
+      </section>
+
+      <section class="castle-instructions">
+        <h3>📜 ¿Cómo jugar?</h3>
+        <p>1. Compra defensores en la tienda.</p>
+        <p>2. Haz clic en el campo para colocarlos.</p>
+        <p>3. Protege el castillo de los monstruos.</p>
+        <p>4. Sobrevive a las 10 oleadas para ganar el modo historia.</p>
+      </section>
+
     </section>
 
   </main>
