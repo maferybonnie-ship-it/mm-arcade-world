@@ -761,6 +761,57 @@ const puzzleGenerators = [
       hint: "Lee la palabra desde la última letra hasta la primera."
     };
   }
+  
+  ,
+  function () {
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 8) + 2;
+
+    return {
+      name: "LA PUERTA DE LAS ECUACIONES",
+      category: "LÓGICA",
+      question: `Si ${a}x + ${b} = ${a * 5 + b}, ¿cuánto vale x?`,
+      answer: "5",
+      hint: "Resta primero el número que se suma y después divide."
+    };
+  },
+
+  function () {
+    const n = Math.floor(Math.random() * 10) + 2;
+
+    return {
+      name: "EL LABERINTO DE LOS PATRONES",
+      category: "SECUENCIAS",
+      question: `Completa: ${n}, ${n * 2}, ${n * 4}, ${n * 8}, ¿qué sigue?`,
+      answer: String(n * 16),
+      hint: "Cada número es el doble del anterior."
+    };
+  },
+
+  function () {
+    const a = Math.floor(Math.random() * 20) + 10;
+    const b = Math.floor(Math.random() * 10) + 2;
+
+    return {
+      name: "EL COFRE DEL MERCADER",
+      category: "DEDUCCIÓN",
+      question: `Tienes ${a} monedas. Gastas ${b} y después encuentras el doble de lo que gastaste. ¿Cuántas tienes ahora?`,
+      answer: String(a - b + b * 2),
+      hint: "Primero resta lo gastado y luego suma el doble de esa cantidad."
+    };
+  },
+
+  function () {
+    const n = Math.floor(Math.random() * 20) + 10;
+
+    return {
+      name: "EL CÓDIGO DEL TEMPLO",
+      category: "CÓDIGOS",
+      question: `El número secreto es ${n}. El templo lo multiplica por 3 y después resta ${n}. ¿Cuál es el resultado?`,
+      answer: String(n * 2),
+      hint: "Multiplica por tres y resta el número original."
+    };
+  }
 ];
 
 function generatePuzzle() {
@@ -792,7 +843,7 @@ function generatePuzzle() {
 
 
 function showPuzzle() {
-  const puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+  const puzzle = generatePuzzle();
 
   game.puzzle = puzzle;
 
