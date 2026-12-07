@@ -596,6 +596,15 @@ function updateGame() {
   }
 
   updateHUD();
+  document.addEventListener("keydown", event => {
+  if (event.repeat) return;
+
+  const key = event.key.toLowerCase();
+
+  if (key === "j") manualAttack();
+  if (key === "k") defendCastle();
+  if (key === "l") specialAttack();
+});
 }
 
 updateHUD();
