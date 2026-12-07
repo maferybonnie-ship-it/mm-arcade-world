@@ -673,43 +673,123 @@ function checkLevel() {
   }
 }
 
-const puzzles = [
-  {
-    name: "EL CÓDIGO DE LA PUERTA",
-    question: "Una inscripción dice: 2, 6, 12, 20, 30... ¿Qué número sigue?",
-    options: ["36", "40", "42", "48"],
-    answer: "42",
-    hint: "Las diferencias entre números aumentan de dos en dos."
+
+const puzzles = [];
+
+const puzzleGenerators = [
+  function () {
+    const n = Math.floor(Math.random() * 15) + 2;
+    const answer = n * n;
+
+    return {
+      name: "EL CÓDIGO DE LAS SOMBRAS",
+      category: "PATRONES",
+      question: `Completa la secuencia: ${n*n}, ${(n+1)**2}, ${(n+2)**2}, ¿qué número sigue?`,
+      answer: String((n+3)**2),
+      hint: "Son números cuadrados perfectos."
+    };
   },
-  {
-    name: "EL ACERTIJO DEL GUARDIÁN",
-    question: "Tengo ciudades, pero no casas. Tengo montañas, pero no árboles. ¿Qué soy?",
-    options: ["Un mapa", "Un espejo", "Un libro", "Una llave"],
-    answer: "Un mapa",
-    hint: "Sirvo para encontrar lugares."
+
+  function () {
+    const a = Math.floor(Math.random() * 20) + 5;
+    const b = Math.floor(Math.random() * 15) + 3;
+    const answer = a * 2 + b;
+
+    return {
+      name: "LA PUERTA MATEMÁTICA",
+      category: "MATEMÁTICA",
+      question: `Una puerta muestra ${a} y ${b}. Debes calcular: (${a} × 2) + ${b}. ¿Cuál es el resultado?`,
+      answer: String(answer),
+      hint: "Multiplica primero y suma después."
+    };
   },
-  {
-    name: "LOS SÍMBOLOS",
-    question: "Si ☀️ = 2, 🌙 = 4 y ⭐ = 6, ¿cuánto vale ☀️ + 🌙 + ⭐?",
-    options: ["10", "12", "14", "16"],
-    answer: "12",
-    hint: "Suma el valor de los tres símbolos."
+
+  function () {
+    const n = Math.floor(Math.random() * 20) + 5;
+    const answer = n + 7;
+
+    return {
+      name: "EL MENSAJE CIFRADO",
+      category: "CÓDIGOS",
+      question: `El cristal tiene el número ${n}. El pergamino indica que debes sumarle 7. ¿Qué número abre la puerta?`,
+      answer: String(answer),
+      hint: "Suma siete al número del cristal."
+    };
   },
-  {
-    name: "LA PUERTA DE LOS NÚMEROS",
-    question: "Soy un número. Si me multiplicas por 3 y sumas 2, obtienes 17. ¿Qué número soy?",
-    options: ["3", "4", "5", "6"],
-    answer: "5",
-    hint: "Prueba cada opción en la operación."
+
+  function () {
+    const n = Math.floor(Math.random() * 12) + 3;
+    const answer = n * 3;
+
+    return {
+      name: "LA BALANZA ANTIGUA",
+      category: "LÓGICA",
+      question: `Cada cristal pesa ${n} unidades. Si tienes 3 cristales iguales, ¿cuánto pesan juntos?`,
+      answer: String(answer),
+      hint: "Multiplica el peso de un cristal por tres."
+    };
   },
-  {
-    name: "EL ENIGMA DEL TIEMPO",
-    question: "Ayer tenía 10 años y el próximo año cumpliré 12. ¿Qué día es hoy?",
-    options: ["31 de diciembre", "1 de enero", "30 de diciembre", "2 de enero"],
-    answer: "1 de enero",
-    hint: "Piensa en el cambio de año y en el cumpleaños."
+
+  function () {
+    const n = Math.floor(Math.random() * 15) + 2;
+    const answer = n * 2 + 1;
+
+    return {
+      name: "EL SUELO DE LOS NÚMEROS",
+      category: "SECUENCIAS",
+      question: `Continúa la secuencia: ${n}, ${n+2}, ${n+4}, ${n+6}, ¿qué sigue?`,
+      answer: String(n + 8),
+      hint: "Todos los números aumentan en la misma cantidad."
+    };
+  },
+
+  function () {
+    const words = [
+      ["ROMA", "AMOR"],
+      ["ATAR", "RATA"],
+      ["SACO", "OCAS"],
+      ["RAMO", "OMAR"]
+    ];
+
+    const chosen = words[Math.floor(Math.random() * words.length)];
+
+    return {
+      name: "EL ESPEJO MISTERIOSO",
+      category: "OBSERVACIÓN",
+      question: `El espejo invierte las letras de la palabra ${chosen[0]}. ¿Qué palabra aparece?`,
+      answer: chosen[1],
+      hint: "Lee la palabra desde la última letra hasta la primera."
+    };
   }
 ];
+
+function generatePuzzle() {
+  const generator =
+    puzzleGenerators[Math.floor(Math.random() * puzzleGenerators.length)];
+
+  const puzzle = generator();
+
+  const wrongAnswers = new Set();
+
+  while (wrongAnswers.size < 3) {
+    const variation = Math.floor(Math.random() * 9) + 1;
+    const wrong = Math.random() < 0.5
+      ? Number(puzzle.answer) + variation
+      : Math.max(0, Number(puzzle.answer) - variation);
+
+    if (wrong !== Number(puzzle.answer)) {
+      wrongAnswers.add(String(wrong));
+    }
+  }
+
+  puzzle.options = [
+    puzzle.answer,
+    ...wrongAnswers
+  ].sort(() => Math.random() - 0.5);
+
+  return puzzle;
+}
+
 
 function showPuzzle() {
   const puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
