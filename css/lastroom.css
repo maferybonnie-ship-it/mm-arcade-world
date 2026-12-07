@@ -879,3 +879,39 @@ footer {
     overflow-y: auto;
   }
 }
+/* ===== MAPA COMPLETO SIN RECORTES ===== */
+
+@media (min-width: 901px) {
+  .dungeon-center {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dungeon-map {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .room-grid {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: clamp(5px, 1vh, 12px) !important;
+    gap: clamp(2px, 0.4vh, 4px) !important;
+    grid-template-rows: repeat(9, minmax(0, 1fr)) !important;
+  }
+
+  .room-cell {
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .bottom-panels {
+    position: relative;
+    z-index: 3;
+  }
+}
