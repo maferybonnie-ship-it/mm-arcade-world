@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>PIXEL RUSH | M&M ARCADE WORLD</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pixel-rush.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body class="rush-page">
+<main class="rush-shell">
+  <header class="rush-header">
+    <a href="../pages/menu.html">← ARCADE</a>
+    <div class="rush-logo"><b>PIXEL</b> RUSH <small>3D RACING</small></div>
+    <div class="wallet">✦ <strong id="coins">0</strong></div>
+  </header>
+
+  <section class="screen active" id="home">
+    <div class="home-copy">
+      <p class="eyebrow">M&M ARCADE WORLD PRESENTS</p>
+      <h1>PIXEL <span>RUSH</span></h1>
+      <p class="subtitle">FIND YOUR LINE. OWN THE ROAD.</p>
+      <div class="home-stats">
+        <div><b id="bestTime">--:--</b><small>BEST TIME</small></div>
+        <div><b id="wins">0</b><small>RACE WINS</small></div>
+        <div><b id="carCount">1</b><small>CARS OWNED</small></div>
+      </div>
+      <div class="home-buttons">
+        <button class="primary" data-show="modes">START RACING →</button>
+        <button class="secondary" data-show="garage">GARAGE ↗</button>
+      </div>
+    </div>
+    <div class="hero-car"><div class="hero-road"></div><div class="hero-vehicle"></div></div>
+    <footer>THIRD-PERSON 3D RACING <span>DRIVE YOUR STORY.</span></footer>
+  </section>
+
+  <section class="screen" id="modes">
+    <div class="heading"><p class="eyebrow">CHOOSE YOUR CHALLENGE</p><h2>RACE MODES</h2><p>Every road has a story. Make yours count.</p></div>
+    <div class="mode-grid">
+      <button class="mode selected" data-mode="championship"><i>🏆</i><b>CHAMPIONSHIP</b><small>Race through an eight-event series.</small><em>CAREER MODE →</em></button>
+      <button class="mode" data-mode="quick"><i>🏁</i><b>QUICK RACE</b><small>Jump straight into a race against rivals.</small><em>RACE NOW →</em></button>
+      <button class="mode" data-mode="time"><i>⏱</i><b>TIME TRIAL</b><small>Beat the clock and your personal record.</small><em>BEAT THE TIME →</em></button>
+      <button class="mode" data-mode="free"><i>🌅</i><b>FREE DRIVE</b><small>Explore the road at your own pace.</small><em>TAKE A DRIVE →</em></button>
+    </div>
+    <div class="actions"><button class="secondary" data-show="home">← BACK</button><button class="primary" id="startRace">CONTINUE →</button></div>
+  </section>
+
+  <section class="screen" id="garage">
+    <div class="heading"><p class="eyebrow">YOUR COLLECTION</p><h2>THE GARAGE</h2><p>Choose a machine. Tune it. Make it yours.</p></div>
+    <div class="garage-grid">
+      <div class="garage-card">
+        <div class="car-stage"><div class="hero-road"></div><div class="hero-vehicle" id="garageVehicle"></div></div>
+        <div class="car-title"><div><h3 id="carName">STREET GT</h3><small id="carType">BALANCED STREET RACER</small></div><b id="carPrice">FREE</b></div>
+        <div class="stats">
+          <label>TOP SPEED <i><b id="speedStat"></b></i></label>
+          <label>ACCELERATION <i><b id="accelStat"></b></i></label>
+          <label>HANDLING <i><b id="handlingStat"></b></i></label>
+        </div>
+        <button class="primary full" id="selectCar">SELECT CAR</button>
+      </div>
+      <div class="garage-card">
+        <h3 class="subheading">AVAILABLE MACHINES</h3><div class="car-list" id="carList"></div>
+        <div class="upgrade-box"><h3 class="subheading">PERFORMANCE UPGRADES</h3>
+          <div class="upgrade"><span><b>ENGINE</b><small>Higher top speed</small></span><b id="engineLevel">LV 0</b><button data-upgrade="engine">UPGRADE <strong id="engineCost">250</strong> ✦</button></div>
+          <div class="upgrade"><span><b>GRIP</b><small>Sharper cornering</small></span><b id="gripLevel">LV 0</b><button data-upgrade="grip">UPGRADE <strong id="gripCost">200</strong> ✦</button></div>
+          <div class="upgrade"><span><b>NITRO</b><small>Longer boost</small></span><b id="nitroLevel">LV 0</b><button data-upgrade="nitro">UPGRADE <strong id="nitroCost">300</strong> ✦</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions"><button class="secondary" data-show="home">← BACK</button><button class="primary" data-show="modes">LET'S RACE →</button></div>
+  </section>
+
+  <section class="screen" id="race">
+    <div class="race-bar">
+      <div><small id="modeLabel">CHAMPIONSHIP</small><b id="trackLabel">NEON CITY</b></div>
+      <div class="race-data"><span>POSITION <b id="position">1/4</b></span><span>LAP <b id="lap">1/3</b></span><span>TIME <b id="timer">00:00.0</b></span></div>
+      <button id="pause">Ⅱ</button>
+    </div>
+    <div class="viewport" id="viewport">
+      <canvas id="raceCanvas"></canvas>
+      <div class="countdown" id="countdown">3</div>
+      <div class="speed"><b id="speed">000</b><small>KM/H</small><i><em id="nitroBar"></em></i><label>NITRO</label></div>
+      <div class="mini-map">TRACK<div class="mini-road"><i></i></div></div>
+      <div class="keyboard-help">← → STEER · ↑ ACCELERATE · ↓ BRAKE · SPACE NITRO</div>
+      <div class="touch">
+        <div><button data-control="left">◀</button><button data-control="right">▶</button></div>
+        <div><button data-control="brake">BRAKE</button><button data-control="nitro">NITRO</button><button data-control="gas">GAS</button></div>
+      </div>
+      <div class="pause-screen" id="pauseScreen"><div><p class="eyebrow">TAKE A BREATHER</p><h2>PAUSED</h2><button class="primary" id="resume">RESUME RACE</button><button class="secondary" id="quit">QUIT TO MENU</button></div></div>
+    </div>
+  </section>
+
+  <section class="screen" id="results">
+    <div class="result-card">
+      <p class="eyebrow" id="resultKicker">RACE COMPLETE</p><h2 id="resultTitle">YOU'RE A CHAMPION!</h2><p id="resultMessage"></p>
+      <div class="result-stats"><div><b id="resultPosition">1ST</b><small>POSITION</small></div><div><b id="resultTime">00:00</b><small>RACE TIME</small></div><div><b id="resultCoins">+0</b><small>COINS EARNED</small></div></div>
+      <div class="progress-label"><span>CHAMPIONSHIP PROGRESS</span><b id="progressValue">0 / 8</b></div><div class="progress"><i id="progressBar"></i></div>
+      <div class="result-actions"><button class="primary" id="again">RACE AGAIN →</button><button class="secondary" data-show="garage">GARAGE</button><button class="secondary" data-show="home">MAIN MENU</button></div>
+    </div>
+  </section>
+  <div class="rush-footer">M&M ARCADE WORLD © 2026 <span>DRIVE YOUR STORY.</span></div>
+</main>
+<script type="module" src="../js/pixel-rush.js"></script>
+</body>
+</html>
