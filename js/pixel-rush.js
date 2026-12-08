@@ -75,10 +75,10 @@ function tick(){raf=requestAnimationFrame(tick);if(!renderer)return;let dt=Math.
  renderer.render(scene,camera)}
 function update(dt){
  race.time+=dt;let c=car(save.selected),up=save.up,gas=keys.ArrowUp||keys.KeyW||touch.gas,brake=keys.ArrowDown||keys.KeyS||touch.brake,left=keys.ArrowLeft||keys.KeyA||touch.left,right=keys.ArrowRight||keys.KeyD||touch.right,boost=(keys.Space||touch.nitro)&&race.nitro>0;
- let max=.52+c.speed/100*.48+up.engine*.03,target=gas?max:brake?.1:max*.52;race.speed=THREE.MathUtils.damp(race.speed,target,gas?1.5:brake?4:.7,dt);
+ let max=.9+c.speed/100*.35+up.engine*.035; let target=gas?max:brake?0:max*.52; race.speed=THREE.MathUtils.damp(race.speed,target,gas?4.8:brake?6:1.6,dt);
  if(boost){race.speed=Math.min(max*1.28,race.speed+.5*dt);race.nitro=Math.max(0,race.nitro-28*dt)}else race.nitro=Math.min(100,race.nitro+5*dt);
- let steer=(left?-1:0)+(right?1:0);race.vx=THREE.MathUtils.damp(race.vx,steer*(.1+race.speed*.17),4+up.grip,dt);race.x=THREE.MathUtils.clamp(race.x+race.vx*dt,-5.4,5.4);
- player.position.x=THREE.MathUtils.damp(player.position.x,race.x,9,dt);player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-race.vx*.18,7,dt);
+ let steer=(left?-1:0)+(right?1:0); race.vx=THREE.MathUtils.damp(race.vx,steer*(.45+race.speed*.75),12+up.grip*2,dt); race.x=THREE.MathUtils.clamp(race.x+race.vx*dt*3.2,-5.4,5.4);
+ player.position.x=THREE.MathUtils.damp(player.position.x,race.x,14,dt);player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-race.vx*.18,7,dt);
  let scroll=race.speed*dt*25;world.position.z=(world.position.z+scroll)%18;race.progress+=race.speed*dt*7;
  race.rivals.forEach((r,i)=>{r.progress+=r.speed*dt*7;r.mesh.position.z+=scroll-r.speed*dt*25;if(r.mesh.position.z>12)r.mesh.position.z=-75-Math.random()*30;r.mesh.position.x=THREE.MathUtils.damp(r.mesh.position.x,r.lane+Math.sin(race.time*.7+i)*.4,1.4,dt)});
  race.obstacles.forEach(o=>{o.position.z+=scroll;if(o.position.z>12){o.position.z=-300-Math.random()*80;o.position.x=(Math.random()-.5)*9}if(Math.abs(o.position.z-player.position.z)<1.5&&Math.abs(o.position.x-player.position.x)<1.3){race.speed*=.65;o.position.z=-20}});
