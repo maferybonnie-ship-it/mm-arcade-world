@@ -1,154 +1,155 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101018">
   <title>THE LAST ROOM | M&M ARCADE WORLD</title>
   <link rel="stylesheet" href="../css/lastroom.css">
 </head>
 <body>
+<main class="game-shell">
 
-  <main class="dungeon-game">
+  <header class="topbar">
+    <a class="back-button" href="../pages/menu.html">◀ VOLVER</a>
+    <div class="brand">
+      <h1>THE LAST ROOM</h1>
+      <p>DESCENSO A LA OSCURIDAD</p>
+    </div>
+    <div class="floor-box">PISO <b id="floor">1</b></div>
+  </header>
 
-    <header class="game-header">
-      <a href="../pages/menu.html" class="back-button">← VOLVER</a>
-      <div>
-        <h1>THE LAST ROOM</h1>
-        <p>LA MAZMORRA DE LOS SECRETOS</p>
+  <section class="game-layout">
+    <aside class="panel hero-panel">
+      <div class="panel-heading">AVENTURERA</div>
+      <div class="hero-sprite" id="heroAvatar">♟</div>
+      <h2 id="heroName">EXPLORADORA</h2>
+
+      <div class="stat-label"><span>VIDA</span><b id="healthText">100 / 100</b></div>
+      <div class="bar"><div id="healthBar" class="bar-fill health-fill"></div></div>
+
+      <div class="stat-label"><span>ENERGÍA</span><b id="energyText">50 / 50</b></div>
+      <div class="bar"><div id="energyBar" class="bar-fill energy-fill"></div></div>
+
+      <div class="stats-list">
+        <p>⚔ ATAQUE <b id="attack">10</b></p>
+        <p>🛡 DEFENSA <b id="defense">5</b></p>
+        <p>★ NIVEL <b id="level">1</b></p>
+        <p>◆ MONEDAS <b id="coins">0</b></p>
+        <p>✦ EXPERIENCIA <b id="xp">0</b></p>
       </div>
-      <div class="floor-label">PISO <span id="floor">1</span></div>
-    </header>
 
-    <section class="game-layout">
+      <button id="openCharacterShop" class="pixel-button">REFUGIO</button>
+      <button id="useItemButton" class="pixel-button secondary">USAR POCIÓN</button>
+      <button id="skillButton" class="pixel-button secondary">HABILIDAD [Q]</button>
+    </aside>
 
-      <aside class="side-panel character-panel">
-        <h2>AVENTURERA</h2>
-        <div class="character-avatar">⚔️</div>
-        <h3>EXPLORADORA</h3>
-
-        <p>VIDA</p>
-        <div class="stat-bar"><div id="healthBar"></div></div>
-        <span id="healthText">100 / 100</span>
-
-        <p>ENERGÍA</p>
-        <div class="stat-bar energy"><div id="energyBar"></div></div>
-        <span id="energyText">50 / 50</span>
-
-        <div class="character-stats">
-          <p>⚔️ Ataque: <b id="attack">10</b></p>
-          <p>🛡️ Defensa: <b id="defense">5</b></p>
-          <p>⭐ Nivel: <b id="level">1</b></p>
-          <p>🪙 Monedas: <b id="coins">0</b></p>
-        </div>
-         <button id="openCharacterShop" class="shop-open-button">
-          🛍️ TIENDA DE PERSONAJES
-        </button>
-        
-        <div class="map-controls">
-  <button id="fullMapBtn">🗺️ MAPA COMPLETO</button>
-
-  <div class="zoom-controls">
-    <button id="zoomOutBtn">−</button>
-    <span id="zoomLevel">100%</span>
-    <button id="zoomInBtn">+</button>
-  </div>
-          
-      </aside>
-
-      <section class="dungeon-center">
-
-        <div class="dungeon-topbar">
+    <section class="dungeon-panel">
+      <div class="dungeon-heading">
+        <div>
           <span id="roomName">HABITACIÓN INICIAL</span>
-          <span id="roomType">EXPLORACIÓN</span>
+          <small id="roomType">EXPLORACIÓN</small>
         </div>
-
-<div class="map-controls">
-  <button id="fullMapBtn">🗺️ MAPA COMPLETO</button>
-
-  <div class="zoom-controls">
-    <button id="zoomOutBtn">−</button>
-    <span id="zoomLevel">100%</span>
-    <button id="zoomInBtn">+</button>
-  </div>
-
-  <button id="expandMapBtn">⛶ EXPANDIR</button>
-</div>
-
-<div class="dungeon-map" id="dungeonMap">
-  <div class="map-placeholder">
-    <div class="map-symbol">🏰</div>
-    <h2>THE LAST ROOM</h2>
-    <p>Los secretos aguardan bajo la oscuridad...</p>
-    <button id="startGame">ENTRAR A LA MAZMORRA</button>
-  </div>
-</div>
-
-        <div class="dungeon-message" id="gameMessage">
-          Encuentra la salida. Pero no confíes en todo lo que ves.
-        </div>
-
-      </section>
-
-      <aside class="side-panel inventory-panel">
-        <h2>INVENTARIO</h2>
-        <div id="inventory" class="inventory-grid">
-          <div class="inventory-slot">🎒</div>
-          <div class="inventory-slot">🔒</div>
-          <div class="inventory-slot">🧪</div>
-          <div class="inventory-slot">❔</div>
-          <div class="inventory-slot">❔</div>
-          <div class="inventory-slot">❔</div>
-        </div>
-
-        <h2>MAPA</h2>
-        <div class="mini-map" id="miniMap">❔</div>
-
-        <h2>REGISTRO</h2>
-        <div class="game-log" id="gameLog">
-          <p>La aventura está por comenzar...</p>
-        </div>
-      </aside>
-
-    </section>
-
-    <section class="bottom-panels">
-
-      <div class="bottom-panel">
-        <h2>🧩 ACERTIJOS</h2>
-        <p id="puzzleText">Todavía no has encontrado ningún acertijo.</p>
-        <div id="puzzleOptions"></div>
+        <span id="zoneLabel" class="zone-label">ZONA I</span>
       </div>
 
-      <div class="bottom-panel">
-        <h2>⚔️ ACCIONES</h2>
-        <button id="attackButton">ATACAR</button>
-        <button id="useItemButton">USAR OBJETO</button>
-        <button id="inspectButton">OBSERVAR</button>
+      <div class="map-toolbar">
+        <button id="fullMapBtn" class="tiny-button">MAPA COMPLETO</button>
+        <button id="zoomOutBtn" class="tiny-button">−</button>
+        <span id="zoomLevel">100%</span>
+        <button id="zoomInBtn" class="tiny-button">+</button>
       </div>
 
-    </section>
+      <div class="map-frame">
+        <div id="dungeonMap" class="dungeon-map">
+          <div class="intro-screen">
+            <div class="intro-symbol">▣</div>
+            <h2>THE LAST ROOM</h2>
+            <p>SEIS ZONAS. TREINTA PISOS. UN ÚLTIMO SECRETO.</p>
+            <button id="startGame" class="pixel-button start-button">ENTRAR A LA MAZMORRA</button>
+          </div>
+        </div>
+      </div>
 
-        <section id="characterShop" class="shop-overlay" aria-hidden="true">
-      <div class="shop-window">
-        <button id="closeCharacterShop" class="shop-close">✕</button>
-        <p class="shop-kicker">M&M ARCADE WORLD</p>
-        <h2>REFUGIO DE AVENTUREROS</h2>
-        <p class="shop-description">
-          Elige tu próximo personaje. Cada uno tiene una habilidad única.
-        </p>
-        <p class="shop-wallet">🪙 MONEDAS: <b id="shopCoins">0</b></p>
-        <div id="characterCards" class="character-cards"></div>
-        <p class="shop-help">Pulsa Q durante la aventura para usar tu habilidad.</p>
+      <div class="dungeon-message" id="gameMessage">
+        La oscuridad esconde algo. Encuentra las escaleras.
+      </div>
+
+      <div class="touch-controls">
+        <div class="touch-spacer"></div>
+        <button data-move="0,-1">▲</button>
+        <div class="touch-spacer"></div>
+        <button data-move="-1,0">◀</button>
+        <button data-move="0,1">▼</button>
+        <button data-move="1,0">▶</button>
       </div>
     </section>
-    
-    <footer>
-      M&M ARCADE WORLD · CADA HABITACIÓN ESCONDE UNA HISTORIA
-    </footer>
 
-  </main>
+    <aside class="panel inventory-panel">
+      <div class="panel-heading">INVENTARIO</div>
+      <div id="inventory" class="inventory-grid"></div>
 
-  <script src="../js/lastroom.js"></script>
+      <div class="panel-heading mini-heading">MINIMAPA</div>
+      <div id="miniMap" class="mini-map">SIN DATOS</div>
+
+      <div class="panel-heading mini-heading">REGISTRO</div>
+      <div id="gameLog" class="game-log">
+        <p>La aventura está por comenzar...</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="lower-layout">
+    <div class="panel puzzle-panel">
+      <div class="panel-heading">◆ ACERTIJOS Y DESCUBRIMIENTOS</div>
+      <p id="puzzleText">Todavía no has encontrado ningún acertijo.</p>
+      <div id="puzzleOptions" class="puzzle-options"></div>
+    </div>
+
+    <div class="panel action-panel">
+      <div class="panel-heading">ACCIONES</div>
+      <button id="attackButton" class="pixel-button danger">ATACAR [ESPACIO]</button>
+      <button id="inspectButton" class="pixel-button secondary">OBSERVAR [E]</button>
+      <button id="interactButton" class="pixel-button secondary">INTERACTUAR</button>
+    </div>
+  </section>
+
+  <section id="characterShop" class="overlay" aria-hidden="true">
+    <div class="shop-window panel">
+      <button id="closeCharacterShop" class="close-button">✕</button>
+      <div class="panel-heading">REFUGIO DE AVENTUREROS</div>
+      <h2>ELIGE TU CAMINO</h2>
+      <p class="muted">Cada personaje tiene una habilidad diferente.</p>
+      <p class="shop-wallet">MONEDAS: <b id="shopCoins">0</b></p>
+      <div id="characterCards" class="character-cards"></div>
+      <small>Las habilidades consumen energía. Pulsa Q para utilizarlas.</small>
+    </div>
+  </section>
+
+  <section id="bossOverlay" class="overlay">
+    <div class="boss-window panel">
+      <div class="boss-eyebrow">GUARDIÁN DE LA MAZMORRA</div>
+      <div id="bossSprite" class="boss-sprite">☠</div>
+      <h2 id="bossName">EL GUARDIÁN</h2>
+      <p id="bossDescription">Una presencia amenaza la habitación.</p>
+      <div class="boss-health"><div id="bossHealthBar"></div></div>
+      <p id="bossHealthText">VIDA DEL JEFE</p>
+      <button id="bossEnter" class="pixel-button danger">ENFRENTAR</button>
+    </div>
+  </section>
+
+  <section id="endOverlay" class="overlay">
+    <div class="end-window panel">
+      <div class="end-symbol">✦</div>
+      <h2 id="endTitle">LA AVENTURA TERMINÓ</h2>
+      <p id="endText"></p>
+      <button id="restartButton" class="pixel-button">NUEVA PARTIDA</button>
+    </div>
+  </section>
+
+  <footer>M&M ARCADE WORLD · CADA HABITACIÓN ESCONDE UNA HISTORIA</footer>
+</main>
+
+<script src="../js/lastroom.js"></script>
 </body>
 </html>
