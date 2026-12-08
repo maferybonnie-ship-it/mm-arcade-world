@@ -1,1356 +1,450 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
 :root {
-  --pink: #ff70c8;
-  --purple: #a879ff;
-  --dark: #100d1b;
-  --panel: #1d1930;
-  --text: #f5eaff;
-  --muted: #a99bbd;
+  --bg: #101018;
+  --panel: #1a1a27;
+  --panel2: #222232;
+  --line: #45445c;
+  --text: #e8e6ef;
+  --muted: #9997ad;
+  --pink: #db76bd;
+  --purple: #9d83d7;
+  --red: #c95661;
+  --green: #72bb82;
+  --gold: #d9b66c;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #29233a 0%, transparent 48%),
+    #0c0c13;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at top, #35234e 0%, transparent 55%),
-    linear-gradient(135deg, #090812, #171126 60%, #0c0a15);
-  font-family: 'Rajdhani', sans-serif;
-}
-
-button {
-  border: 1px solid #a879ff88;
-  border-radius: 7px;
-  padding: 11px 15px;
-  color: white;
-  background: linear-gradient(135deg, #7543a8, #43245f);
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .2s;
-}
-
-button:hover {
-  transform: translateY(-2px);
-  border-color: var(--pink);
-  box-shadow: 0 0 15px #ff70c855;
-}
-
-.dungeon-game {
-  width: min(1450px, 96%);
-  margin: auto;
-  padding: 20px 0;
-}
-
-.game-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 15px 20px;
-  margin-bottom: 18px;
-  border: 1px solid #a879ff55;
-  border-radius: 12px;
-  background: #171225dd;
-  box-shadow: 0 0 25px #0008;
-}
-
-.game-header h1 {
-  margin: 0;
-  color: var(--pink);
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(15px, 2vw, 24px);
-  text-shadow: 0 0 15px #ff70c888;
-}
-
-.game-header p {
-  margin: 10px 0 0;
-  color: #bba9d6;
-  letter-spacing: 3px;
-  font-weight: 700;
-}
-
-.back-button {
-  color: white;
-  text-decoration: none;
-  padding: 10px 14px;
-  border: 1px solid #a879ff66;
-  border-radius: 7px;
-  background: #29203d;
-  font-weight: 700;
-}
-
-.floor-label {
-  padding: 12px;
-  color: var(--pink);
-  border: 1px solid #ff70c866;
-  border-radius: 8px;
-  background: #321b39;
-  font-weight: 700;
-}
-
-.game-layout {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr) 210px;
-  gap: 15px;
-  align-items: stretch;
-}
-
-.side-panel,
-.bottom-panel {
-  padding: 16px;
-  border: 1px solid #a879ff44;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #211b34, #151222);
-  box-shadow: 0 8px 25px #0005;
-}
-
-.side-panel h2,
-.bottom-panel h2 {
-  margin: 0 0 15px;
-  color: var(--pink);
-  font-size: 18px;
-  letter-spacing: 2px;
-}
-
-.character-avatar {
-  display: grid;
-  place-items: center;
-  width: 90px;
-  height: 90px;
-  margin: 12px auto;
-  border: 2px solid var(--purple);
-  border-radius: 12px;
-  background: linear-gradient(145deg, #49305e, #21152e);
-  font-size: 48px;
-  box-shadow: 0 0 20px #a879ff33;
-}
-
-.character-panel h3 {
-  text-align: center;
-  color: #e4caff;
-  letter-spacing: 2px;
-}
-
-.character-panel > p {
-  margin: 13px 0 5px;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.stat-bar {
-  height: 12px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #090812;
-  border: 1px solid #ffffff22;
-}
-
-.stat-bar div {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #ff568b, #ff9cbb);
-  transition: width .3s;
-}
-
-.stat-bar.energy div {
-  background: linear-gradient(90deg, #765bff, #bd8aff);
-}
-
-.character-stats {
-  margin-top: 18px;
-  padding-top: 10px;
-  border-top: 1px solid #ffffff18;
-}
-
-.character-stats p {
-  margin: 9px 0;
-  color: #cfc0e2;
-  font-size: 16px;
-}
-
-.character-stats b {
-  color: white;
-}
-
-.dungeon-center {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.dungeon-topbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 15px;
-  border: 1px solid #a879ff44;
-  border-radius: 8px;
-  background: #211a32;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-#roomName {
-  color: #f1d7ff;
-}
-
-#roomType {
-  color: var(--pink);
-}
-
-.dungeon-map {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 410px;
-  overflow: hidden;
-  border: 3px solid #59416f;
-  border-radius: 10px;
-  background-color: #171426;
-  background-image:
-    linear-gradient(#ffffff08 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff08 1px, transparent 1px),
-    radial-gradient(ellipse at center, #40304f, #151321 75%);
-  background-size: 32px 32px, 32px 32px, auto;
-  box-shadow: inset 0 0 60px #000b, 0 0 25px #0008;
-}
-
-.map-placeholder {
-  max-width: 90%;
-  text-align: center;
-}
-
-.map-symbol {
-  font-size: 75px;
-  filter: drop-shadow(0 0 15px #b17aff);
-}
-
-.map-placeholder h2 {
-  color: var(--pink);
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(13px, 2vw, 19px);
-  line-height: 1.8;
-}
-
-.map-placeholder p {
-  color: #c2b3d5;
-  font-size: 18px;
-}
-
-.dungeon-message {
-  min-height: 48px;
-  padding: 12px;
-  border-left: 4px solid var(--pink);
-  border-radius: 5px;
-  background: #211a32;
-  color: #e3d5f3;
-  font-size: 17px;
-}
-
-.movement-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.movement-controls button {
-  min-width: 48px;
-  min-height: 42px;
-}
-
-.inventory-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-bottom: 22px;
-}
-
-.inventory-slot {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border: 1px solid #a879ff66;
-  border-radius: 7px;
-  background: #100d1e;
-  font-size: 25px;
-}
-
-.mini-map {
-  display: grid;
-  place-items: center;
-  min-height: 85px;
-  margin-bottom: 20px;
-  border: 1px dashed #a879ff88;
-  border-radius: 8px;
-  background: #100d1e;
-  color: #c5a4ff;
-  font-size: 30px;
-}
-
-.game-log {
-  max-height: 135px;
-  overflow-y: auto;
-  padding: 8px;
-  border-radius: 7px;
-  background: #100d1e;
-  color: #b9a9cc;
-  font-size: 14px;
-}
-
-.game-log p {
-  margin: 5px 0;
-}
-
-.bottom-panels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin-top: 16px;
-}
-
-.bottom-panel {
-  min-height: 125px;
-}
-
-.bottom-panel p {
-  color: #c8b9d9;
-  font-size: 17px;
-}
-
-#puzzleOptions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-#attackButton {
-  background: linear-gradient(135deg, #b83d68, #69203f);
-}
-
-#useItemButton {
-  background: linear-gradient(135deg, #6750b5, #38286e);
-}
-
-#inspectButton {
-  background: linear-gradient(135deg, #397d83, #21484d);
-}
-
-footer {
-  padding: 20px 5px 5px;
-  color: #877795;
-  text-align: center;
-  letter-spacing: 2px;
-  font-size: 13px;
-}
-
-@media (max-width: 900px) {
-  .game-layout {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
-
-  .inventory-panel {
-    grid-column: 1 / -1;
-  }
-
-  .inventory-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .dungeon-game {
-    width: 94%;
-    padding-top: 10px;
-  }
-
-  .game-header {
-    flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .game-header > * {
-    flex: 1 1 100%;
-  }
-
-  .game-layout,
-  .bottom-panels {
-    grid-template-columns: 1fr;
-  }
-
-  .dungeon-map {
-    min-height: 350px;
-  }
-
-  .inventory-panel {
-    grid-column: auto;
-  }
-
-  .inventory-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
-
-  .character-panel {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px 12px;
-  }
-
-  .character-panel h2,
-  .character-avatar,
-  .character-panel h3,
-  .character-stats {
-    grid-column: 1 / -1;
-  }
-}
-/* ===== THE LAST ROOM: MAZMORRA PIXEL ART ===== */
-
-.dungeon-map {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at center, #51405b 0%, #282035 55%, #100d19 100%);
-  box-shadow:
-    inset 0 0 70px #000,
-    0 0 25px #a879ff22;
-}
-
-.room-decoration {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.room-name-decoration {
-  position: absolute;
-  top: 9px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #e9c8ff;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  text-shadow: 0 0 10px #b77aff;
-  white-space: nowrap;
-}
-
-.torch {
-  position: absolute;
-  top: 12%;
-  font-size: 27px;
-  filter: drop-shadow(0 0 12px #ff8b36);
-  animation: torchGlow 1.5s infinite alternate;
-}
-
-.torch-left {
-  left: 4%;
-}
-
-.torch-right {
-  right: 4%;
-}
-
-.pillar {
-  position: absolute;
-  bottom: 8%;
-  font-size: 36px;
-  opacity: .6;
-  filter: drop-shadow(0 0 8px #a879ff);
-}
-
-.pillar-left {
-  left: 3%;
-}
-
-.pillar-right {
-  right: 3%;
-}
-
-@keyframes torchGlow {
-  from {
-    filter: drop-shadow(0 0 5px #ff8b36);
-    transform: scale(.95);
-  }
-  to {
-    filter: drop-shadow(0 0 17px #ffb34f);
-    transform: scale(1.08);
-  }
-}
-
-.room-grid {
-  background:
-    linear-gradient(135deg, #30283c, #171321);
-  border: 5px solid #70547f;
-  border-radius: 9px;
-  box-shadow:
-    0 0 0 4px #171020,
-    inset 0 0 25px #0009,
-    0 0 25px #a879ff33;
-}
-
-.room-cell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 2px solid #594b66;
-  border-radius: 4px;
-  background:
-    linear-gradient(135deg, #62546a, #393044 55%, #292235);
-  box-shadow:
-    inset 2px 2px 4px #ffffff16,
-    inset -3px -3px 5px #0007;
-  transition: .15s;
-}
-
-.room-cell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 8px,
-    #ffffff05 9px 10px
-  );
-}
-
-.room-cell.unexplored {
-  background:
-    repeating-linear-gradient(
-      45deg,
-      #100d19,
-      #100d19 5px,
-      #181324 5px,
-      #181324 10px
-    );
-  border-color: #211a2b;
-}
-
-.room-cell.wall {
-  background:
-    linear-gradient(135deg, #786b80, #40364c 55%, #282131);
-  border: 3px solid #8a7795;
-  box-shadow:
-    inset 3px 3px 5px #ffffff22,
-    inset -4px -4px 6px #0009;
-}
-
-.room-cell.enemy {
-  background: linear-gradient(135deg, #713044, #32172b);
-  border-color: #c24d73;
-}
-
-.room-cell.treasure {
-  background: linear-gradient(135deg, #80602f, #382719);
-  border-color: #e3b75d;
-}
-
-.room-cell.potion {
-  background: linear-gradient(135deg, #315d72, #172c42);
-  border-color: #6bd9ff;
-}
-
-.room-cell.key {
-  background: linear-gradient(135deg, #75622d, #352817);
-  border-color: #e8d078;
-}
-
-.room-cell.puzzle {
-  background: linear-gradient(135deg, #553a80, #241934);
-  border-color: #bd8aff;
-  animation: puzzleGlow 2s infinite alternate;
-}
-
-.room-cell.exit {
-  background: linear-gradient(135deg, #286b55, #142d28);
-  border-color: #72e7a5;
-}
-
-.room-cell.clue {
-  background: linear-gradient(135deg, #76542e, #392719);
-  border-color: #e7c27a;
-}
-
-.room-cell.player-cell {
-  background: linear-gradient(135deg, #a13d8a, #44234e);
-  border: 3px solid #ff9ee1;
-  box-shadow: 0 0 15px #ff70c8;
-  animation: playerGlow 1s infinite alternate;
-}
-
-.cell-object {
-  position: relative;
-  z-index: 1;
-  display: block;
-  font-size: clamp(16px, 3vw, 30px);
-  line-height: 1;
-  filter: drop-shadow(2px 3px 2px #000b);
-  animation: objectFloat 2s ease-in-out infinite alternate;
-}
-
-.player-cell .cell-object {
-  font-size: clamp(20px, 3.5vw, 35px);
-  animation: playerFloat .6s ease-in-out infinite alternate;
-}
-
-.room-cell:hover {
-  filter: brightness(1.3);
-  transform: scale(1.04);
-  z-index: 2;
-}
-
-@keyframes objectFloat {
-  from {
-    transform: translateY(1px);
-  }
-  to {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes playerFloat {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes playerGlow {
-  from {
-    box-shadow: 0 0 8px #ff70c8;
-  }
-  to {
-    box-shadow: 0 0 20px #ff70c8;
-  }
-}
-
-@keyframes puzzleGlow {
-  from {
-    box-shadow: 0 0 4px #a879ff;
-  }
-  to {
-    box-shadow: 0 0 17px #a879ff;
-  }
-}
-
-.inventory-slot {
-  position: relative;
-  min-width: 0;
-  min-height: 65px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 5px;
-  color: white;
-  background: linear-gradient(145deg, #302442, #171321);
-  border: 1px solid #a879ff88;
-  cursor: pointer;
-}
-
-.inventory-slot:hover {
-  background: linear-gradient(145deg, #65427c, #30203f);
-}
-
-.inventory-icon {
-  font-size: 23px;
-}
-
-.inventory-count {
-  position: absolute;
-  top: 2px;
-  right: 5px;
-  color: #ffe28a;
-  font-size: 12px;
-}
-
-.inventory-slot small {
-  font-size: 11px;
-  color: #e6d3ff;
-}
-
-.inventory-panel.inventory-open {
-  border-color: #ff70c8;
-  box-shadow: 0 0 20px #ff70c844;
-}
-
-#puzzleOptions button {
-  min-width: 65px;
-}
-
-#puzzleOptions .hint-button {
-  background: linear-gradient(135deg, #80652d, #49351b);
-  border-color: #e9c36d;
-}
-
-@media (max-width: 600px) {
-  .room-name-decoration {
-    font-size: 7px;
-  }
-
-  .pillar {
-    font-size: 23px;
-  }
-
-  .torch {
-    font-size: 20px;
-  }
-
-  .room-grid {
-    padding: 9px !important;
-    gap: 3px !important;
-  }
-}
-/* ===== AJUSTE: TODO EL JUEGO EN UNA SOLA PANTALLA ===== */
-
-@media (min-width: 901px) {
-  html,
-  body {
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .dungeon-game {
-    width: 98%;
-    height: 100vh;
-    max-width: 1600px;
-    padding: 7px 0;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    overflow: hidden;
-  }
-
-  .game-header {
-    flex-shrink: 0;
-    padding: 8px 15px;
-    margin: 0;
-  }
-
-  .game-layout {
-    flex: 1;
-    min-height: 0;
-    grid-template-columns: 190px minmax(0, 1fr) 190px;
-    gap: 10px;
-  }
-
-  .side-panel {
-    min-height: 0;
-    overflow: hidden;
-    padding: 10px;
-  }
-
-  .side-panel h2 {
-    margin-bottom: 7px;
-    font-size: 15px;
-  }
-
-  .character-avatar {
-    width: 55px;
-    height: 55px;
-    margin: 5px auto;
-    font-size: 32px;
-  }
-
-  .character-panel h3 {
-    margin: 5px 0;
-    font-size: 15px;
-  }
-
-  .character-panel > p {
-    margin: 6px 0 3px;
-  }
-
-  .character-stats {
-    margin-top: 8px;
-    padding-top: 5px;
-  }
-
-  .character-stats p {
-    margin: 5px 0;
-    font-size: 14px;
-  }
-
-  .dungeon-center {
-    min-height: 0;
-    gap: 6px;
-  }
-
-  .dungeon-topbar {
-    flex-shrink: 0;
-    padding: 7px 10px;
-  }
-
-  .dungeon-map {
-    flex: 1;
-    min-height: 0;
-    height: 0;
-  }
-
-  .dungeon-message {
-    flex-shrink: 0;
-    min-height: 35px;
-    padding: 7px 10px;
-  }
-
-  .movement-controls {
-    flex-shrink: 0;
-    gap: 3px;
-  }
-
-  .movement-controls button {
-    min-width: 42px;
-    min-height: 34px;
-    padding: 5px 10px;
-  }
-
-  .inventory-grid {
-    gap: 4px;
-    margin-bottom: 8px;
-  }
-
-  .inventory-slot {
-    min-height: 43px;
-    font-size: 19px;
-  }
-
-  .mini-map {
-    min-height: 55px;
-    margin-bottom: 8px;
-  }
-
-  .game-log {
-    max-height: 90px;
-  }
-
-  .bottom-panels {
-    flex-shrink: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 0;
-  }
-
-  .bottom-panel {
-    min-height: 75px;
-    padding: 8px 12px;
-  }
-
-  .bottom-panel h2 {
-    margin-bottom: 5px;
-    font-size: 14px;
-  }
-
-  .bottom-panel p {
-    margin: 4px 0;
-    font-size: 14px;
-  }
-
-  .bottom-panel button {
-    padding: 6px 10px;
-    font-size: 14px;
-  }
-
-  footer {
-    display: none;
-  }
-}
-
-/* En pantallas pequeñas se conserva el desplazamiento normal */
-@media (max-width: 900px) {
-  html,
-  body {
-    overflow-y: auto;
-  }
-}
-/* ===== MAPA COMPLETO SIN RECORTES ===== */
-
-@media (min-width: 901px) {
-  .dungeon-center {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .dungeon-map {
-    min-height: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .room-grid {
-    width: auto !important;
-    height: 100% !important;
-    max-width: 100%;
-    aspect-ratio: 1 / 1;
-    padding: clamp(5px, 1vh, 12px) !important;
-    gap: clamp(2px, 0.4vh, 4px) !important;
-    grid-template-rows: repeat(9, minmax(0, 1fr)) !important;
-  }
-
-  .room-cell {
-    min-height: 0;
-    aspect-ratio: auto;
-  }
-
-  .bottom-panels {
-    position: relative;
-    z-index: 3;
-  }
-}
-/* ===== THE LAST ROOM: MAPA GRANDE ===== */
-
-@media (min-width: 901px) {
-  html, body {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .dungeon-game {
-    width: 99%;
-    max-width: 1900px;
-    height: 100vh;
-    padding: 8px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
-  }
-
-  .game-header {
-    flex-shrink: 0;
-    margin: 0;
-    padding: 10px 16px;
-  }
-
-  .game-layout {
-    flex: 1;
-    min-height: 0;
-    grid-template-columns: 190px minmax(0, 1fr) 190px;
-    gap: 10px;
-  }
-
-  .side-panel {
-    min-height: 0;
-    overflow-y: auto;
-    padding: 12px;
-  }
-
-  .dungeon-center {
-    min-height: 0;
-    overflow: hidden;
-    gap: 8px;
-  }
-
-  .dungeon-map {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .room-grid {
-    width: auto !important;
-    height: min(100%, 65vh) !important;
-    max-width: 100%;
-    aspect-ratio: 1 / 1;
-    padding: 9px !important;
-    gap: 4px !important;
-    grid-template-rows: repeat(9, minmax(0, 1fr)) !important;
-  }
-
-  .room-cell {
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: auto;
-  }
-
-  .bottom-panels {
-    flex-shrink: 0;
-    margin: 0;
-    gap: 10px;
-  }
-
-  .bottom-panel {
-    min-height: 80px;
-    padding: 9px 12px;
-  }
-
-  footer {
-    display: none;
-  }
-}
-/* ===== TIENDA DE PERSONAJES ===== */
-.shop-open-button {
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px;
-  border: 2px solid #ff75cf;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #572b75, #bd438e);
-  color: white;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.shop-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #090713eF;
-  justify-content: center;
-  align-items: center;
-  padding: 18px;
-}
-
-.shop-overlay.open {
-  display: flex;
-}
-
-.shop-window {
-  position: relative;
-  width: min(850px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 28px;
-  border: 3px solid #d76bff;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #211632, #10101f);
-  color: #fff;
-  text-align: center;
-  box-shadow: 0 0 35px #c34cff66;
-}
-
-.shop-close {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  background: #702c75;
-  color: white;
-  border: 1px solid #ff8de1;
-  border-radius: 8px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.shop-kicker {
-  color: #ff8ddd;
-  letter-spacing: 4px;
-  font-size: 12px;
-}
-
-.shop-window h2 {
-  color: #f5a4ff;
-  margin: 8px 0;
-}
-
-.shop-description,
-.shop-help {
-  color: #c9bddb;
-}
-
-.shop-wallet {
-  color: #ffd66e;
-  font-weight: bold;
-  margin: 18px;
-}
-
-.character-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.character-card {
-  padding: 16px 12px;
-  border: 1px solid #8956a8;
-  border-radius: 12px;
-  background: #302044;
-}
-
-.character-card h3 {
-  color: #ffb1e8;
-}
-
-.character-card p {
-  color: #d8cce8;
-  font-size: 13px;
-}
-
-.character-card button {
-  width: 100%;
-  padding: 9px;
-  border: 0;
-  border-radius: 7px;
-  background: #d653ae;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.character-card button:disabled {
-  background: #55465e;
-  cursor: not-allowed;
-}
-
-/* =================================
-   THE LAST ROOM - CÁMARA Y MAZMORRA
-================================= */
-
-.dungeon-map {
-  position: relative;
-  width: 100%;
-  height: min(68vh, 720px);
-  min-height: 520px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  box-sizing: border-box;
-  background:
-    radial-gradient(ellipse at center, #302044 0%, #100c19 75%);
-}
-
-.dungeon-map .room-grid {
-  width: 100% !important;
-  height: 100%;
-  max-width: none !important;
-  padding: 12px !important;
-  box-sizing: border-box;
-  gap: 4px !important;
-  overflow: hidden;
-}
-
-.room-grid .room-cell {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  font-size: clamp(12px, 2vw, 25px);
+  font-family: 'VT323', monospace;
+  font-size: 21px;
   image-rendering: pixelated;
 }
 
-.room-grid .room-cell .cell-object {
+button, a { font: inherit; }
+button { cursor: pointer; color: inherit; }
+
+.game-shell {
+  width: min(1500px, 96%);
+  margin: auto;
+  padding: 18px 0 12px;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #171722;
+  border: 3px solid var(--line);
+  box-shadow: 5px 5px 0 #08080d;
+  margin-bottom: 16px;
+}
+
+.back-button, .floor-box {
+  color: var(--gold);
+  text-decoration: none;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+}
+
+.back-button:hover { color: white; }
+.brand { text-align: center; }
+.brand h1 {
+  margin: 0;
+  color: var(--pink);
+  font: 19px 'Press Start 2P', monospace;
+  text-shadow: 3px 3px #54294e;
+}
+.brand p {
+  color: var(--muted);
+  margin: 9px 0 0;
+  font-size: 18px;
+  letter-spacing: 3px;
+}
+.floor-box { text-align: right; }
+.floor-box b { color: white; font-size: 17px; }
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 225px minmax(350px, 1fr) 225px;
+  gap: 13px;
+  align-items: stretch;
+}
+
+.panel {
+  background: var(--panel);
+  border: 3px solid var(--line);
+  box-shadow: 4px 4px 0 #08080d;
+  padding: 13px;
+  min-width: 0;
+}
+
+.panel-heading {
+  font: 9px 'Press Start 2P', monospace;
+  color: var(--gold);
+  padding-bottom: 12px;
+  border-bottom: 2px solid #39384d;
+  margin-bottom: 12px;
+  line-height: 1.8;
+}
+
+.hero-panel { text-align: center; }
+.hero-sprite {
+  width: 88px;
+  height: 88px;
+  margin: 12px auto;
+  display: grid;
+  place-items: center;
+  background: #29263a;
+  border: 3px solid #5b5472;
+  color: var(--pink);
+  font-size: 48px;
+  text-shadow: 3px 3px #08080d;
+}
+.hero-panel h2 {
+  font: 10px 'Press Start 2P', monospace;
+  color: var(--pink);
+  line-height: 1.8;
+}
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 17px;
+  margin: 12px 0 4px;
+}
+.stat-label b { color: white; }
+.bar {
+  height: 13px;
+  background: #090910;
+  border: 2px solid #55536a;
+  padding: 1px;
+}
+.bar-fill { height: 100%; width: 100%; transition: width .2s; }
+.health-fill { background: repeating-linear-gradient(90deg,#b84f61 0 7px,#d66c7b 7px 10px); }
+.energy-fill { background: repeating-linear-gradient(90deg,#6b73c8 0 7px,#9a91e0 7px 10px); }
+
+.stats-list {
+  margin: 16px 0;
+  padding: 8px;
+  background: #11111a;
+  border: 2px solid #39384d;
+  text-align: left;
+}
+.stats-list p {
+  display: flex;
+  justify-content: space-between;
+  margin: 7px 0;
+  font-size: 18px;
+}
+.stats-list b { color: var(--gold); }
+
+.pixel-button, .tiny-button, .touch-controls button {
+  border: 2px solid #77718e;
+  background: #39334f;
+  padding: 10px 8px;
+  font: 9px 'Press Start 2P', monospace;
+  line-height: 1.8;
+  box-shadow: 3px 3px 0 #090910;
+  transition: transform .08s, filter .1s;
+}
+.pixel-button:hover, .tiny-button:hover, .touch-controls button:hover {
+  filter: brightness(1.3);
+  border-color: white;
+}
+.pixel-button:active, .tiny-button:active, .touch-controls button:active {
+  transform: translate(2px,2px);
+  box-shadow: 1px 1px 0 #090910;
+}
+.hero-panel > .pixel-button { width: 100%; margin-top: 7px; }
+.secondary { background: #292b43; }
+.danger { background: #733b4b; border-color: #bd6676; }
+.start-button { background: #69436b; margin-top: 20px; }
+
+.dungeon-panel {
+  min-width: 0;
+  background: #15151f;
+  border: 3px solid var(--line);
+  padding: 12px;
+  box-shadow: 4px 4px 0 #08080d;
+}
+.dungeon-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  font: 9px 'Press Start 2P', monospace;
+  color: var(--pink);
+}
+.dungeon-heading small {
   display: block;
-  line-height: 1;
-  font-size: clamp(13px, 2vw, 25px);
+  margin-top: 7px;
+  color: var(--muted);
+  font: 16px 'VT323', monospace;
 }
-
-.room-grid .room-cell.unexplored {
-  opacity: 0.95;
-  background: #090711;
-  border-color: #171122;
+.zone-label {
+  color: var(--gold);
+  font: 9px 'Press Start 2P', monospace;
+  text-align: right;
 }
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 10px 0;
+  color: var(--gold);
+  font-size: 17px;
+}
+.tiny-button { padding: 5px 9px; font-size: 8px; }
 
-.room-grid .room-cell.player-cell {
-  background: #633b86;
-  border: 2px solid #ff8de8;
-  box-shadow: 0 0 15px #e65bff;
+.map-frame {
+  background: #08080d;
+  border: 3px solid #49465e;
+  padding: 8px;
+  overflow: auto;
+  min-height: 470px;
+}
+.dungeon-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(15, 32px);
+  grid-auto-rows: 32px;
+  gap: 1px;
+  width: max-content;
+  margin: auto;
+  background: #07070c;
+  transform-origin: top center;
+  transition: transform .15s;
+}
+.map-tile {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: #171722;
+  border: 1px solid #252535;
+  user-select: none;
+  position: relative;
+}
+.map-tile.wall { background: #292838; border-color: #39364b; }
+.map-tile.floor { background: #514b50; }
+.map-tile.floor:nth-child(odd) { background: #49454c; }
+.map-tile.hidden { background: #08080e; border-color: #101019; }
+.map-tile.player {
+  background: #59405d;
+  color: #ffd5f1;
+  text-shadow: 2px 2px #17101c;
   z-index: 2;
 }
+.map-tile.enemy { background: #693b49; }
+.map-tile.treasure { background: #655333; }
+.map-tile.exit { background: #315c50; }
+.map-tile.trap { background: #6b4438; }
+.map-tile.boss { background: #783747; animation: bossGlow 1s infinite alternate; }
+.map-tile.secret { background: #373052; }
+@keyframes bossGlow { to { box-shadow: inset 0 0 12px #e45b75; } }
 
-@media (max-width: 700px) {
-  .dungeon-map {
-    height: 65vh;
-    min-height: 430px;
-  }
-
-  .dungeon-map .room-grid {
-    gap: 2px !important;
-    padding: 6px !important;
-  }
-}
-
-/* MINIMAPA DE LA MAZMORRA */
-
-.mini-map {
+.intro-screen {
   width: 100%;
-  max-height: 190px;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 8px;
-  background: #100b19;
-  border: 1px solid #70458b;
-  border-radius: 8px;
-  font-size: 6px;
-  line-height: 7px;
-  letter-spacing: 0;
-  white-space: nowrap;
-  scrollbar-width: thin;
-  scrollbar-color: #a34bc7 #171020;
-}
-
-.mini-map span {
-  display: inline-block;
-  width: 7px;
-  text-align: center;
-  font-size: 6px;
-  line-height: 7px;
-}
-
-.mini-map br {
-  display: block;
-  content: "";
-  height: 0;
-}
-
-/* ===== CONTROLES DEL MAPA ===== */
-
-.map-controls {
+  min-height: 450px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px;
-  background: #130d1d;
-  border: 1px solid #70458b;
-  border-radius: 12px 12px 0 0;
-}
-
-.map-controls button {
-  background: linear-gradient(135deg, #47245f, #241432);
-  color: #f5dfff;
-  border: 1px solid #b66be0;
-  border-radius: 8px;
-  padding: 9px 13px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.map-controls button:hover {
-  background: #8146a5;
-  transform: translateY(-2px);
-  box-shadow: 0 0 12px #a34bc7;
-}
-
-.zoom-controls {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #f5dfff;
-  font-weight: bold;
-}
-
-.zoom-controls button {
-  min-width: 34px;
-  font-size: 18px;
-  padding: 6px;
-}
-
-#zoomLevel {
-  min-width: 48px;
   text-align: center;
+  padding: 25px;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 31px,#ffffff04 32px),
+    radial-gradient(circle,#332b42,#101018 70%);
+}
+.intro-screen h2 {
+  font: 15px 'Press Start 2P', monospace;
+  color: var(--pink);
+  line-height: 1.8;
+}
+.intro-screen p { color: var(--muted); font-size: 19px; }
+.intro-symbol { font-size: 65px; color: var(--gold); }
+
+.dungeon-message {
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px;
+  background: #242131;
+  border-left: 4px solid var(--pink);
+  color: #e9ddeb;
+  font-size: 19px;
+}
+.touch-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  justify-content: center;
+  gap: 6px;
+  margin: 13px auto 0;
+}
+.touch-controls button { height: 42px; padding: 4px; font-size: 15px; }
+.touch-spacer { visibility: hidden; }
+
+.inventory-panel { display: flex; flex-direction: column; }
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+}
+.inventory-slot {
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  background: #101019;
+  border: 2px solid #444157;
+  font-size: 25px;
+}
+.inventory-slot small { font-size: 12px; color: var(--gold); }
+.mini-heading { margin-top: 10px; }
+.mini-map {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+  background: #090910;
+  padding: 5px;
+  min-height: 70px;
+  font-size: 10px;
+}
+.mini-cell { aspect-ratio: 1; background: #282635; }
+.mini-cell.seen { background: #68606a; }
+.mini-cell.me { background: var(--pink); }
+.game-log {
+  height: 150px;
+  overflow-y: auto;
+  background: #101019;
+  padding: 7px;
+  font-size: 16px;
+  color: #b9b5c7;
+}
+.game-log p { margin: 4px 0 8px; border-bottom: 1px solid #2b2938; padding-bottom: 4px; }
+
+.lower-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 13px;
+  margin-top: 14px;
+}
+.puzzle-panel p { color: #d1cbd9; }
+.puzzle-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.puzzle-options button {
+  background: #302b42;
+  border: 2px solid #6c5d83;
+  padding: 8px 12px;
+  color: white;
+}
+.action-panel { display: flex; flex-direction: column; gap: 8px; }
+.action-panel .panel-heading { margin-bottom: 0; }
+.action-panel button { width: 100%; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  padding: 15px;
+  background: #05050bdc;
+  backdrop-filter: blur(3px);
+}
+.overlay.show { display: grid; }
+.shop-window, .boss-window, .end-window {
+  width: min(680px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  text-align: center;
+  padding: 25px;
+  border-color: #817094;
+  box-shadow: 8px 8px 0 #05050a;
+}
+.close-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #663d54;
+  border: 2px solid #a76a89;
+  padding: 5px 10px;
+}
+.shop-window h2, .boss-window h2, .end-window h2 {
+  color: var(--pink);
+  font: 13px 'Press Start 2P', monospace;
+  line-height: 1.9;
+}
+.muted, .shop-window small { color: var(--muted); }
+.shop-wallet { color: var(--gold); }
+.character-cards {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+.character-card {
+  background: #11111b;
+  border: 2px solid #4b465f;
+  padding: 12px;
+  text-align: left;
+}
+.character-card h3 { color: var(--pink); font-size: 22px; margin: 5px 0; }
+.character-card p { margin: 5px 0; color: #bbb5c9; font-size: 17px; }
+.character-card button { width: 100%; margin-top: 8px; }
+
+.boss-eyebrow { color: var(--gold); font: 9px 'Press Start 2P', monospace; }
+.boss-sprite { font-size: 90px; color: var(--red); text-shadow: 5px 5px #26121c; }
+.boss-health { height: 17px; background: #08080d; border: 2px solid #8b5261; }
+.boss-health div { height: 100%; width: 100%; background: #c74d63; }
+.boss-window button { margin-top: 18px; }
+.end-symbol { color: var(--gold); font-size: 70px; }
+
+footer {
+  text-align: center;
+  color: #777386;
+  font-size: 16px;
+  margin: 18px 0 5px;
+  letter-spacing: 2px;
 }
 
-/* ===== FIX: RECUPERAR SCROLL DEL JUEGO ===== */
-
-@media (min-width: 901px) {
-  html,
-  body {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-  }
-
-  .dungeon-game {
-    height: auto !important;
-    min-height: 100vh;
-    overflow: visible !important;
-  }
-
-  .game-layout {
-    flex: none !important;
-    min-height: auto !important;
-  }
-
-  .dungeon-center {
-    min-height: auto !important;
-    overflow: visible !important;
-  }
-
-  .dungeon-map {
-    flex: none !important;
-    height: min(68vh, 720px) !important;
-    min-height: 520px !important;
-    overflow: auto !important;
-  }
+@media (max-width: 1000px) {
+  .game-layout { grid-template-columns: 190px minmax(300px,1fr); }
+  .inventory-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .inventory-panel .panel-heading { align-self: start; }
+  .game-log { height: 100px; }
 }
-
-/* =========================================
-   THE LAST ROOM - AJUSTE DE BOTONES
-   COLUMNA IZQUIERDA
-========================================= */
-
-@media (min-width: 901px) {
-
-  .character-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 7px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .character-panel button,
-  .character-panel .shop-open-button {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    margin: 5px 0;
-    padding: 9px 5px;
-    font-size: 14px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .character-panel h2 {
-    width: 100%;
-    text-align: center;
-  }
-
-  .character-panel .character-avatar {
-    flex-shrink: 0;
-  }
-
-  .side-panel {
-    min-width: 0;
-  }
-
-  .side-panel button {
-    box-sizing: border-box;
-  }
-
+@media (max-width: 650px) {
+  .game-shell { width: 98%; padding-top: 6px; }
+  .topbar { grid-template-columns: 1fr 1fr; }
+  .brand { grid-column: 1 / -1; grid-row: 1; }
+  .back-button { grid-column: 1; grid-row: 2; }
+  .floor-box { grid-column: 2; grid-row: 2; }
+  .brand h1 { font-size: 13px; }
+  .game-layout { grid-template-columns: 1fr; }
+  .hero-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left; }
+  .hero-panel .panel-heading { grid-column: 1 / -1; }
+  .hero-sprite { grid-row: span 3; margin: auto; }
+  .hero-panel h2 { align-self: center; }
+  .hero-panel .stats-list { grid-column: 1 / -1; }
+  .hero-panel > .pixel-button { width: 100%; }
+  .dungeon-panel { order: -1; }
+  .map-frame { min-height: 360px; }
+  .dungeon-map { grid-template-columns: repeat(15, 25px); grid-auto-rows: 25px; }
+  .map-tile { width: 25px; height: 25px; font-size: 16px; }
+  .inventory-panel { display: block; }
+  .lower-layout { grid-template-columns: 1fr; }
+  .character-cards { grid-template-columns: 1fr; }
 }
