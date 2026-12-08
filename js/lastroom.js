@@ -1,91 +1,148 @@
-const mapElement = document.getElementById("dungeonMap");
-const messageElement = document.getElementById("gameMessage");
-const logElement = document.getElementById("gameLog");
-const inventoryElement = document.getElementById("inventory");
+/* ==========================================
+   THE LAST ROOM
+   Roguelike pixel dungeon
+========================================== */
+
+const $ = id => document.getElementById(id);
 
 const SIZE = 45;
 const VIEW_WIDTH = 15;
 const VIEW_HEIGHT = 11;
-let mapZoom = 1;
-let showFullMap = false;
-let mapExpanded = false;
 
-const icons = {
-  wall: "🧱",
-  floor: "▫️",
-  enemy: "👹",
-  treasure: "📦",
-  potion: "🧪",
-  key: "🗝️",
-  exit: "🚪",
-  puzzle: "🔮",
-  clue: "📜",
-  trap: "⚠️",
-  lever: "⚙️"
+const TILES = {
+  wall: "wall",
+  floor: "floor",
+  enemy: "enemy",
+  treasure: "treasure",
+  potion: "potion",
+  key: "key",
+  exit: "exit",
+  puzzle: "puzzle",
+  clue: "clue",
+  trap: "trap",
+  boss: "boss",
+  secret: "secret"
+};
+
+const TILE_SYMBOLS = {
+  wall: " ",
+  floor: "",
+  enemy: "♟",
+  treasure: "◆",
+  potion: "♜",
+  key: "⚿",
+  exit: "⇩",
+  puzzle: "?",
+  clue: "✦",
+  trap: "⌁",
+  boss: "☠",
+  secret: "◇"
+};
+
+const ZONES = [
+  { name: "CRIPTA OLVIDADA", boss: "EL CABALLERO HUECO", sprite: "☠", desc: "Un antiguo guerrero protege la entrada a las profundidades." },
+  { name: "CATACUMBAS", boss: "LA REINA DE LOS HUESOS", sprite: "♛", desc: "La soberana de los muertos ha despertado." },
+  { name: "BOSQUE SUBTERRÁNEO", boss: "EL DEVORADOR", sprite: "♜", desc: "Una criatura enorme se mueve entre las raíces." },
+  { name: "SANTUARIO CAÍDO", boss: "EL GUARDIÁN ROTO", sprite: "♜", desc: "Una armadura encantada protege el santuario." },
+  { name: "ABISMO", boss: "LA SOMBRA ANTIGUA", sprite: "☠", desc: "Una presencia oscura intenta devorarlo todo." },
+  { name: "TRONO DEL VACÍO", boss: "EL ÚLTIMO REY", sprite: "♛", desc: "El dueño de la mazmorra espera al final." }
+];
+
+const CHARACTERS = {
+  explorer: {
+    name: "EXPLORADORA",
+    icon: "♟",
+    price: 0,
+    description: "Revela las casillas cercanas.",
+    skill: "Revelar el mapa cercano",
+    use: () => { revealNearby(5); message("La exploradora descubre los alrededores."); }
+  },
+  hacker: {
+    name: "CARTÓGRAFA",
+    icon: "⌖",
+    price: 45,
+    description: "Revela todo el piso.",
+    skill: "Revelar el piso completo",
+    use: () => { revealWholeFloor(); message("El mapa completo ha sido revelado."); }
+  },
+  mage: {
+    name: "MAGA",
+    icon: "♜",
+    price: 65,
+    description: "Recupera 30 puntos de vida.",
+    skill: "Curación mágica",
+    use: () => {
+      const before = game.health;
+      game.health = Math.min(game.maxHealth, game.health + 30);
+      if (game.health === before) return message("Ya tienes la vida completa.");
+      message("La magia recupera 30 puntos de vida.");
+    }
+  },
+  guardian: {
+    name: "GUARDIANA",
+    icon: "♙",
+    price: 75,
+    description: "Bloquea el siguiente golpe.",
+    skill: "Escudo protector",
+    use: () => {
+      game.shieldNextHit = true;
+      message("Un escudo mágico te protege del siguiente golpe.");
+    }
+  },
+  shadow: {
+    name: "SOMBRA",
+    icon: "♞",
+    price: 90,
+    description: "Potencia tu siguiente ataque.",
+    skill: "Golpe sombrío",
+    use: () => {
+      game.bonusAttack += 15;
+      message("Tu siguiente ataque tendrá +15 de daño.");
+    }
+  }
 };
 
 let game = {};
-const characters = [
-  {
-    id: "explorer",
-    name: "EXPLORADORA",
-    icon: "🧝",
-    price: 0,
-    skill: "Revela las habitaciones cercanas",
-    description: "Ideal para descubrir caminos secretos."
-  },
-  {
-    id: "hacker",
-    name: "HACKER",
-    icon: "💻",
-    price: 45,
-    skill: "Escanea todo el mapa",
-    description: "Descubre zonas y mecanismos ocultos."
-  },
-  {
-    id: "mage",
-    name: "MAGA RÚNICA",
-    icon: "🔮",
-    price: 65,
-    skill: "Recupera 30 puntos de vida",
-    description: "Una curación para momentos difíciles."
-  },
-  {
-    id: "guardian",
-    name: "GUARDIANA",
-    icon: "🛡️",
-    price: 75,
-    skill: "Bloquea el próximo golpe",
-    description: "Protección extra durante el combate."
-  },
-  {
-    id: "shadow",
-    name: "SOMBRA",
-    icon: "🌑",
-    price: 90,
-    skill: "Potencia tu próximo ataque",
-    description: "Un golpe especial más poderoso."
-  }
-];
-
 let currentCharacter = localStorage.getItem("lastroom_character") || "explorer";
-let unlockedCharacters = JSON.parse(
-  localStorage.getItem("lastroom_unlocked") || '["explorer"]'
-);
+let unlockedCharacters = JSON.parse(localStorage.getItem("lastroom_unlocked") || '["explorer"]');
+let mapZoom = 1;
+let showFullMap = false;
+let currentPuzzle = null;
+let pendingBoss = false;
+
+function saveData() {
+  localStorage.setItem("lastroom_coins", game.coins);
+  localStorage.setItem("lastroom_character", currentCharacter);
+  localStorage.setItem("lastroom_unlocked", JSON.stringify(unlockedCharacters));
+}
+
+function log(text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  $("gameLog").prepend(p);
+
+  while ($("gameLog").children.length > 35) {
+    $("gameLog").lastElementChild.remove();
+  }
+}
+
+function message(text) {
+  $("gameMessage").textContent = text;
+  log(text);
+}
 
 function resetGame() {
   game = {
     started: false,
     floor: 1,
-    x: 1,
-    y: 1,
+    x: 22,
+    y: 22,
     health: 100,
     maxHealth: 100,
     energy: 50,
     maxEnergy: 50,
     attack: 10,
-      bonusAttack: 0,
-    shieldNextHit: false,
+    bonusAttack: 0,
     defense: 5,
     level: 1,
     xp: 0,
@@ -93,495 +150,423 @@ function resetGame() {
     keys: 0,
     potions: 2,
     clues: [],
-    enemy: null,
-    puzzle: null,
     map: [],
+    enemy: null,
+    boss: null,
+    bossPhase: 1,
+    bossDefeated: [],
+    shieldNextHit: false,
+    revealed: [],
     roomName: "HABITACIÓN INICIAL",
-    defeated: 0,
-    solved: 0
+    defeated: false,
+    solved: [],
+    treasuresFound: 0,
+    infinite: false,
+    turn: 0,
+    inventory: ["🧪", "⚿"]
   };
+
+  currentPuzzle = null;
+  pendingBoss = false;
+  showFullMap = false;
+  $("floor").textContent = "1";
+  $("gameLog").innerHTML = "<p>La aventura está por comenzar...</p>";
+  $("puzzleText").textContent = "Todavía no has encontrado ningún acertijo.";
+  $("puzzleOptions").innerHTML = "";
+  $("dungeonMap").innerHTML = `
+    <div class="intro-screen">
+      <div class="intro-symbol">▣</div>
+      <h2>THE LAST ROOM</h2>
+      <p>SEIS ZONAS. TREINTA PISOS. UN ÚLTIMO SECRETO.</p>
+      <button id="startGame" class="pixel-button start-button">ENTRAR A LA MAZMORRA</button>
+    </div>`;
+  $("startGame").addEventListener("click", startGame);
 
   updateStats();
   renderInventory();
-}
-
-function log(text) {
-  const p = document.createElement("p");
-  p.textContent = "› " + text;
-  logElement.prepend(p);
-
-  while (logElement.children.length > 12) {
-    logElement.lastChild.remove();
-  }
-}
-
-function message(text) {
-  messageElement.textContent = text;
+  renderCharacterShop();
 }
 
 function updateStats() {
-  document.getElementById("floor").textContent = game.floor;
-  document.getElementById("healthText").textContent =
-    `${game.health} / ${game.maxHealth}`;
-  document.getElementById("energyText").textContent =
-    `${game.energy} / ${game.maxEnergy}`;
+  $("floor").textContent = game.floor;
+  $("healthText").textContent = `${game.health} / ${game.maxHealth}`;
+  $("energyText").textContent = `${game.energy} / ${game.maxEnergy}`;
+  $("healthBar").style.width = `${Math.max(0, game.health / game.maxHealth * 100)}%`;
+  $("energyBar").style.width = `${Math.max(0, game.energy / game.maxEnergy * 100)}%`;
+  $("attack").textContent = game.attack + game.bonusAttack;
+  $("defense").textContent = game.defense;
+  $("level").textContent = game.level;
+  $("coins").textContent = game.coins;
+  $("xp").textContent = game.xp;
 
-  document.getElementById("healthBar").style.width =
-    `${game.health / game.maxHealth * 100}%`;
+  $("heroName").textContent = CHARACTERS[currentCharacter].name;
+  $("heroAvatar").textContent = CHARACTERS[currentCharacter].icon;
 
-  document.getElementById("energyBar").style.width =
-    `${game.energy / game.maxEnergy * 100}%`;
+  const zoneIndex = Math.min(5, Math.floor((game.floor - 1) / 5));
+  $("zoneLabel").textContent = game.floor > 30
+    ? "MODO INFINITO"
+    : `ZONA ${["I","II","III","IV","V","VI"][zoneIndex]}`;
 
-  document.getElementById("attack").textContent = game.attack;
-  document.getElementById("defense").textContent = game.defense;
-  document.getElementById("level").textContent = game.level;
-  document.getElementById("coins").textContent = game.coins;
-  localStorage.setItem("lastroom_coins", game.coins);
-  document.getElementById("roomName").textContent = game.roomName;
-}function renderCharacterShop() {
-  const container = document.getElementById("characterCards");
-  const shopCoins = document.getElementById("shopCoins");
+  $("shopCoins").textContent = game.coins;
+}
 
-  if (!container || !shopCoins) return;
-
-  shopCoins.textContent = game.coins;
+function renderCharacterShop() {
+  const container = $("characterCards");
   container.innerHTML = "";
 
-  characters.forEach(character => {
-    const unlocked = unlockedCharacters.includes(character.id);
-    const selected = currentCharacter === character.id;
+  Object.entries(CHARACTERS).forEach(([id, character]) => {
+    const unlocked = unlockedCharacters.includes(id);
+    const selected = currentCharacter === id;
 
     const card = document.createElement("div");
     card.className = "character-card";
-
     card.innerHTML = `
-      <h3>${character.icon} ${character.name}</h3>
+      <div style="font-size:32px">${character.icon}</div>
+      <h3>${character.name}</h3>
       <p>${character.description}</p>
-      <p>✨ ${character.skill}</p>
-      <p>🪙 ${character.price}</p>
-      <button>
-        ${selected ? "SELECCIONADO" : unlocked ? "ELEGIR" : "COMPRAR"}
+      <p>HABILIDAD: ${character.skill}</p>
+      <p>${character.price === 0 ? "PERSONAJE INICIAL" : `PRECIO: ${character.price} MONEDAS`}</p>
+      <button class="pixel-button ${selected ? "secondary" : ""}">
+        ${selected ? "SELECCIONADO" : unlocked ? "ELEGIR" : "DESBLOQUEAR"}
       </button>
     `;
 
-    const button = card.querySelector("button");
+    card.querySelector("button").addEventListener("click", () => {
+      if (selected) return;
 
-    button.disabled = selected;
-
-    button.addEventListener("click", () => {
       if (unlocked) {
-        currentCharacter = character.id;
-        localStorage.setItem("lastroom_character", currentCharacter);
-      } else {
-        if (game.coins < character.price) {
-          alert("¡No tienes suficientes monedas!");
-          return;
-        }
-
-        game.coins -= character.price;
-        localStorage.setItem("lastroom_coins", game.coins);
-        unlockedCharacters.push(character.id);
-
-        localStorage.setItem(
-          "lastroom_unlocked",
-          JSON.stringify(unlockedCharacters)
-        );
-
-        currentCharacter = character.id;
-        localStorage.setItem("lastroom_character", currentCharacter);
+        currentCharacter = id;
+        localStorage.setItem("lastroom_character", id);
+        updateStats();
+        renderCharacterShop();
+        message(`Ahora juegas como ${character.name}.`);
+        return;
       }
 
+      if (game.coins < character.price) {
+        message("No tienes suficientes monedas.");
+        return;
+      }
+
+      game.coins -= character.price;
+      unlockedCharacters.push(id);
+      currentCharacter = id;
+      saveData();
       updateStats();
       renderCharacterShop();
+      message(`${character.name} se ha unido a tu aventura.`);
     });
 
     container.appendChild(card);
   });
 }
 
-document.getElementById("openCharacterShop")?.addEventListener("click", () => {
-  document.getElementById("characterShop").classList.add("open");
-  renderCharacterShop();
-});
-
-document.getElementById("closeCharacterShop")?.addEventListener("click", () => {
-  document.getElementById("characterShop").classList.remove("open");
-});
-
-function addSpecial(type, amount = 1) {
-  let placed = 0;
-  let attempts = 0;
-
-  while (placed < amount && attempts < 500) {
-    attempts++;
-
-    const x = 1 + Math.floor(Math.random() * (SIZE - 2));
-    const y = 1 + Math.floor(Math.random() * (SIZE - 2));
-
-    if (
-      game.map[y][x].type === "floor" &&
-      !(x === 1 && y === 1)
-    ) {
-      game.map[y][x].type = type;
-      placed++;
-    }
-  }
-}
-
-function useCharacterSkill() {
-  if (game.energy < 20) {
-    log("No tienes suficiente energía para usar tu habilidad.");
-    return;
-  }
-
-  game.energy -= 20;
-
-  switch (currentCharacter) {
-    case "explorer":
-      revealNearby();
-      log("🧭 ¡La exploradora revela los alrededores!");
-      break;
-
-    case "hacker":
-      revealWholeFloor();
-      log("💻 ¡Escaneo completo del mapa!");
-      break;
-
-    case "mage":
-      game.health = Math.min(game.maxHealth, game.health + 30);
-      log("🔮 ¡La maga recuperó 30 puntos de vida!");
-      break;
-
-    case "guardian":
-      game.shieldNextHit = true;
-      log("🛡️ ¡La guardiana activó su escudo!");
-      break;
-
-    case "shadow":
-      game.bonusAttack = 15;
-      log("🌑 ¡Tu próximo ataque tendrá +15 de daño!");
-      break;
-  }
-
+function addSpecial(coins, xp) {
+  game.coins += coins;
+  game.xp += xp;
+  checkLevel();
+  saveData();
   updateStats();
 }
 
+function useCharacterSkill() {
+  if (!game.started || game.defeated) return;
+  if (game.energy < 20) return message("No tienes suficiente energía.");
 
-function revealNearby() {
-  const radius = 2;
+  game.energy -= 20;
+  CHARACTERS[currentCharacter].use();
+  updateStats();
+  renderMap();
+}
 
+function revealNearby(radius = 3) {
   for (let y = game.y - radius; y <= game.y + radius; y++) {
     for (let x = game.x - radius; x <= game.x + radius; x++) {
-      if (
-        y >= 0 && y < SIZE &&
-        x >= 0 && x < SIZE
-      ) {
-        game.map[y][x].seen = true;
+      if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) {
+        game.revealed[y][x] = true;
       }
     }
   }
 }
 
 function revealWholeFloor() {
-  game.map.forEach(row => {
-    row.forEach(cell => {
-      cell.seen = true;
-    });
-  });
-
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) game.revealed[y][x] = true;
+  }
   renderMap();
-  renderMiniMap();
 }
 
 function createMap() {
-  game.map = [];
+  game.map = Array.from({ length: SIZE }, () =>
+    Array.from({ length: SIZE }, () => ({ type: "wall", seen: false, used: false }))
+  );
 
-  // Crear el mundo lleno de paredes
-  for (let y = 0; y < SIZE; y++) {
-    const row = [];
-
-    for (let x = 0; x < SIZE; x++) {
-      row.push({ type: "wall", seen: false });
-    }
-
-    game.map.push(row);
-  }
+  game.revealed = Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
 
   const rooms = [];
+  const roomCount = 13;
 
-  function carveRoom(room) {
-    for (let y = room.y; y < room.y + room.h; y++) {
-      for (let x = room.x; x < room.x + room.w; x++) {
-        game.map[y][x].type = "floor";
+  for (let i = 0; i < roomCount; i++) {
+    const w = 5 + Math.floor(Math.random() * 5);
+    const h = 5 + Math.floor(Math.random() * 5);
+    const x = 2 + Math.floor(Math.random() * (SIZE - w - 4));
+    const y = 2 + Math.floor(Math.random() * (SIZE - h - 4));
+
+    const room = { x, y, w, h, cx: Math.floor(x + w / 2), cy: Math.floor(y + h / 2) };
+
+    carveRoom(room);
+    if (rooms.length) {
+      const previous = rooms[rooms.length - 1];
+      if (Math.random() > .5) {
+        carveHorizontal(previous.cx, room.cx, previous.cy);
+        carveVertical(previous.cy, room.cy, room.cx);
+      } else {
+        carveVertical(previous.cy, room.cy, previous.cx);
+        carveHorizontal(previous.cx, room.cx, room.cy);
+      }
+    }
+    rooms.push(room);
+  }
+
+  game.x = rooms[0].cx;
+  game.y = rooms[0].cy;
+
+  const openCells = [];
+  for (let y = 1; y < SIZE - 1; y++) {
+    for (let x = 1; x < SIZE - 1; x++) {
+      if (game.map[y][x].type === "floor" && !(x === game.x && y === game.y)) {
+        openCells.push({ x, y });
       }
     }
   }
 
-  function carveHorizontal(x1, x2, y) {
-    for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-      game.map[y][x].type = "floor";
+  function place(type, count) {
+    for (let i = 0; i < count && openCells.length; i++) {
+      const index = Math.floor(Math.random() * openCells.length);
+      const pos = openCells.splice(index, 1)[0];
+      game.map[pos.y][pos.x] = { type, seen: false, used: false };
     }
   }
 
-  function carveVertical(y1, y2, x) {
-    for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
-      game.map[y][x].type = "floor";
-    }
+  const isBossFloor = game.floor <= 30 && game.floor % 5 === 0;
+
+  place("enemy", Math.min(7 + Math.floor(game.floor / 3), 17));
+  place("treasure", 5);
+  place("potion", 3);
+  place("key", 2);
+  place("puzzle", 4);
+  place("clue", 4);
+  place("trap", 3);
+  place("secret", 2);
+
+  if (!isBossFloor) {
+    place("exit", 1);
   }
 
-  // Generar 14 habitaciones conectadas
-  for (let i = 0; i < 14; i++) {
-    const room = {
-      x: 2 + Math.floor(Math.random() * 30),
-      y: 2 + Math.floor(Math.random() * 30),
-      w: 5 + Math.floor(Math.random() * 5),
-      h: 5 + Math.floor(Math.random() * 4)
-    };
-
-    rooms.push(room);
-    carveRoom(room);
-
-    if (i > 0) {
-      const previous = rooms[i - 1];
-
-      const x1 = previous.x + Math.floor(previous.w / 2);
-      const y1 = previous.y + Math.floor(previous.h / 2);
-      const x2 = room.x + Math.floor(room.w / 2);
-      const y2 = room.y + Math.floor(room.h / 2);
-
-      carveHorizontal(x1, x2, y1);
-      carveVertical(y1, y2, x2);
-    }
+  if (isBossFloor) {
+    const bossRoom = rooms[rooms.length - 1];
+    game.map[bossRoom.cy][bossRoom.cx] = { type: "boss", seen: false, used: false };
+    game.boss = null;
   }
 
-  // Posición inicial
-  game.x = rooms[0].x + Math.floor(rooms[0].w / 2);
-  game.y = rooms[0].y + Math.floor(rooms[0].h / 2);
-  revealNearby();
-
-  // Elementos de exploración
-  addSpecial("enemy", 8);
-  addSpecial("treasure", 5);
-  addSpecial("potion", 4);
-  addSpecial("key", 2);
-  addSpecial("puzzle", 5);
-  addSpecial("clue", 4);
-  addSpecial("exit");
-
-  game.enemy = null;
-  game.puzzle = null;
-
+  revealNearby(3);
   renderMap();
   renderMiniMap();
-  renderInventory();
 }
 
+function carveRoom(room) {
+  for (let y = room.y; y < room.y + room.h; y++) {
+    for (let x = room.x; x < room.x + room.w; x++) {
+      game.map[y][x] = { type: "floor", seen: false, used: false };
+    }
+  }
+}
+
+function carveHorizontal(x1, x2, y) {
+  for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+    game.map[y][x] = { type: "floor", seen: false, used: false };
+  }
+}
+
+function carveVertical(y1, y2, x) {
+  for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+    game.map[y][x] = { type: "floor", seen: false, used: false };
+  }
+}
 
 function renderMap() {
-  mapElement.innerHTML = "";
+  if (!game.started) return;
 
-  const grid = document.createElement("div");
-  grid.className = "room-grid";
+  const map = $("dungeonMap");
+  map.innerHTML = "";
 
-  const columns = showFullMap ? SIZE : VIEW_WIDTH;
-  const rows = showFullMap ? SIZE : VIEW_HEIGHT;
+  const startX = showFullMap ? 0 : Math.max(0, Math.min(SIZE - VIEW_WIDTH, game.x - Math.floor(VIEW_WIDTH / 2)));
+  const startY = showFullMap ? 0 : Math.max(0, Math.min(SIZE - VIEW_HEIGHT, game.y - Math.floor(VIEW_HEIGHT / 2)));
+  const width = showFullMap ? SIZE : VIEW_WIDTH;
+  const height = showFullMap ? SIZE : VIEW_HEIGHT;
 
-  const cellSize = showFullMap
-    ? 18 * mapZoom
-    : 42 * mapZoom;
+  map.style.gridTemplateColumns = `repeat(${width}, 32px)`;
+  map.style.gridAutoRows = "32px";
+  map.style.transform = `scale(${mapZoom})`;
 
-  const gap = showFullMap ? 2 : 4;
+  for (let y = startY; y < startY + height; y++) {
+    for (let x = startX; x < startX + width; x++) {
+      const cell = game.map[y][x];
+      const tile = document.createElement("div");
+      const isPlayer = x === game.x && y === game.y;
+      const visible = game.revealed[y][x];
 
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = `repeat(${columns}, ${cellSize}px)`;
-  grid.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
-  grid.style.gap = `${gap}px`;
-  grid.style.width = "max-content";
-  grid.style.padding = "12px";
-  grid.style.boxSizing = "border-box";
+      tile.className = "map-tile " + (visible ? cell.type : "hidden");
 
-  mapElement.style.overflow = "auto";
-
-  const startX = showFullMap
-    ? 0
-    : game.x - Math.floor(VIEW_WIDTH / 2);
-
-  const startY = showFullMap
-    ? 0
-    : game.y - Math.floor(VIEW_HEIGHT / 2);
-
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < columns; x++) {
-      const worldX = startX + x;
-      const worldY = startY + y;
-
-      const div = document.createElement("div");
-
-      div.style.width = `${cellSize}px`;
-      div.style.height = `${cellSize}px`;
-      div.style.boxSizing = "border-box";
-
-      if (
-        worldX < 0 || worldY < 0 ||
-        worldX >= SIZE || worldY >= SIZE
-      ) {
-        div.className = "room-cell wall";
-        grid.appendChild(div);
-        continue;
+      if (isPlayer) {
+        tile.classList.add("player");
+        tile.textContent = "♟";
+      } else if (visible) {
+        tile.textContent = TILE_SYMBOLS[cell.type] || "";
       }
 
-      const cell = game.map[worldY][worldX];
-      const isPlayer = worldX === game.x && worldY === game.y;
-
-      div.className = `room-cell ${cell.type}`;
-
-      if (!cell.seen) {
-        div.classList.add("unexplored");
-      } else {
-        const span = document.createElement("span");
-        span.className = "cell-object";
-        span.textContent = isPlayer ? "🧝" : (icons[cell.type] || "");
-        div.appendChild(span);
-
-        if (isPlayer) {
-          div.classList.add("player-cell");
-        }
-      }
-
-      div.title = cell.seen ? cell.type : "Zona desconocida";
-      grid.appendChild(div);
+      map.appendChild(tile);
     }
   }
 
-  mapElement.appendChild(grid);
+  $("roomName").textContent = game.roomName;
+  $("roomType").textContent = game.boss ? "COMBATE CONTRA JEFE" : "EXPLORACIÓN";
+  renderMiniMap();
+}
+
+function renderMiniMap() {
+  const mini = $("miniMap");
+  if (!mini || !game.revealed.length) return;
+
+  mini.innerHTML = "";
+  const radius = 4;
+
+  for (let y = game.y - radius; y <= game.y + radius; y++) {
+    for (let x = game.x - radius; x <= game.x + radius; x++) {
+      const cell = document.createElement("div");
+      cell.className = "mini-cell";
+
+      if (x === game.x && y === game.y) cell.classList.add("me");
+      else if (game.revealed[y]?.[x]) cell.classList.add("seen");
+
+      mini.appendChild(cell);
+    }
+  }
 }
 
 function startGame() {
   if (game.started) return;
 
   game.started = true;
-
-  const startButton = document.getElementById("startGame");
-  if (startButton) startButton.style.display = "none";
-
-  game.roomName = "LAS CATACUMBAS";
   createMap();
   updateStats();
-
-  message("Explora las catacumbas. Observa cada objeto: algunos esconden pistas.");
-  log("Has entrado en las catacumbas.");
+  message("Has entrado en la mazmorra. Encuentra las escaleras.");
+  $("dungeonMap").focus?.();
 }
 
 function setupMapControls() {
-  const fullMapBtn = document.getElementById("fullMapBtn");
-  const zoomInBtn = document.getElementById("zoomInBtn");
-  const zoomOutBtn = document.getElementById("zoomOutBtn");
-  const expandMapBtn = document.getElementById("expandMapBtn");
-  const zoomLevel = document.getElementById("zoomLevel");
+  $("startGame")?.addEventListener("click", startGame);
 
-  if (!fullMapBtn || !zoomInBtn || !zoomOutBtn || !expandMapBtn) return;
-
-  fullMapBtn.addEventListener("click", () => {
+  $("fullMapBtn").addEventListener("click", () => {
     showFullMap = !showFullMap;
+    renderMap();
+    message(showFullMap ? "Mostrando el mapa completo." : "Volviendo a la vista de exploración.");
+  });
 
-    fullMapBtn.textContent = showFullMap
-      ? "🧭 VOLVER A EXPLORAR"
-      : "🗺️ MAPA COMPLETO";
-
+  $("zoomInBtn").addEventListener("click", () => {
+    mapZoom = Math.min(1.5, mapZoom + .1);
+    $("zoomLevel").textContent = `${Math.round(mapZoom * 100)}%`;
     renderMap();
   });
 
-  zoomInBtn.addEventListener("click", () => {
-    mapZoom = Math.min(2, mapZoom + 0.2);
-    zoomLevel.textContent = `${Math.round(mapZoom * 100)}%`;
+  $("zoomOutBtn").addEventListener("click", () => {
+    mapZoom = Math.max(.6, mapZoom - .1);
+    $("zoomLevel").textContent = `${Math.round(mapZoom * 100)}%`;
     renderMap();
   });
 
-  zoomOutBtn.addEventListener("click", () => {
-    mapZoom = Math.max(0.4, mapZoom - 0.2);
-    zoomLevel.textContent = `${Math.round(mapZoom * 100)}%`;
+  $("expandMapBtn")?.addEventListener("click", () => {
+    showFullMap = !showFullMap;
     renderMap();
-  });
-
-  expandMapBtn.addEventListener("click", () => {
-    mapExpanded = !mapExpanded;
-
-    mapElement.classList.toggle("map-expanded", mapExpanded);
-
-    expandMapBtn.textContent = mapExpanded
-      ? "⛶ RESTAURAR"
-      : "⛶ EXPANDIR";
   });
 }
 
 function move(dx, dy) {
-  if (!game.started || game.health <= 0 || game.enemy || game.puzzle) {
-    return;
-  }
+  if (!game.started || game.defeated || game.enemy || game.boss || currentPuzzle) return;
 
   const nx = game.x + dx;
   const ny = game.y + dy;
 
-  if (
-    nx < 0 || ny < 0 ||
-    nx >= SIZE || ny >= SIZE ||
-    game.map[ny][nx].type === "wall"
-  ) {
-    message("Una pared de piedra bloquea tu camino.");
-    return;
-  }
+  if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE) return;
+  const cell = game.map[ny][nx];
+
+  if (cell.type === "wall") return;
 
   game.x = nx;
-game.y = ny;
+  game.y = ny;
+  game.turn++;
 
-revealNearby();
-
-const cell = game.map[ny][nx];
-
+  revealNearby(3);
   exploreCell(cell);
-
-  renderMap();
-  renderMiniMap();
   updateStats();
+  renderMap();
 }
 
 function exploreCell(cell) {
+  if (cell.used) return;
+
+  cell.used = true;
+
   switch (cell.type) {
     case "enemy":
       spawnEnemy();
       break;
 
-    case "treasure":
-      game.coins += 20 + Math.floor(Math.random() * 21);
-      game.xp += 10;
-      cell.type = "floor";
-      message("¡Cofre descubierto! Has conseguido monedas y experiencia.");
-      log("Abriste un cofre antiguo.");
-      checkLevel();
+    case "boss":
+      beginBoss();
       break;
+
+    case "treasure": {
+      const reward = 10 + Math.floor(Math.random() * 16) + game.floor;
+      addSpecial(reward, 12);
+      game.treasuresFound++;
+      message(`Encontraste un cofre con ${reward} monedas.`);
+      break;
+    }
 
     case "potion":
       game.potions++;
-      cell.type = "floor";
-      message("¡Encontraste una poción!");
-      log("Poción guardada en el inventario.");
+      game.inventory.push("🧪");
+      message("Encontraste una poción.");
       renderInventory();
       break;
 
     case "key":
       game.keys++;
-      cell.type = "floor";
-      message("¡Encontraste una llave antigua!");
-      log("Llave guardada.");
+      game.inventory.push("⚿");
+      message("Encontraste una llave.");
       renderInventory();
       break;
 
     case "puzzle":
-      showPuzzle();
+      generatePuzzle();
       break;
 
     case "clue":
-      findClue(cell);
+      findClue();
+      break;
+
+    case "trap": {
+      const damage = 5 + Math.floor(game.floor * 1.2);
+      game.health -= damage;
+      message(`¡Trampa! Pierdes ${damage} puntos de vida.`);
+      if (game.health <= 0) endGame(false);
+      break;
+    }
+
+    case "secret":
+      addSpecial(15 + game.floor, 15);
+      message("¡Encontraste una habitación secreta con un tesoro!");
       break;
 
     case "exit":
@@ -589,704 +574,443 @@ function exploreCell(cell) {
       break;
 
     default:
-      message("El lugar está en silencio. Observa bien a tu alrededor.");
+      message("La habitación está en silencio...");
   }
 }
 
-function findClue(cell) {
+function findClue() {
   const clues = [
-    "Las antorchas señalan el camino correcto: izquierda, derecha, izquierda.",
-    "En una inscripción se lee: el doble de 12 más 4.",
-    "Un libro dice: el orden importa tanto como los símbolos.",
-    "La pared tiene una frase: primero el menor, después el mayor."
+    "Las paredes antiguas guardan secretos.",
+    "No todos los caminos conducen a una salida.",
+    "Los guardianes protegen las zonas más profundas.",
+    "Una llave puede abrir el camino hacia otro piso.",
+    "Las sombras esconden habitaciones secretas."
   ];
 
   const clue = clues[Math.floor(Math.random() * clues.length)];
-
   game.clues.push(clue);
-  cell.type = "floor";
-
-  message("¡Encontraste una nota! Revisa tus pistas en el inventario.");
-  log("Nueva pista descubierta.");
-  renderInventory();
+  addSpecial(5, 5);
+  message("Encontraste una inscripción: " + clue);
 }
 
 function spawnEnemy() {
   const enemies = [
-    { name: "ESQUELETO", health: 25, attack: 8, reward: 12 },
-    { name: "GÓLEM OSCURO", health: 38, attack: 10, reward: 18 },
-    { name: "ARAÑA SOMBRÍA", health: 20, attack: 12, reward: 15 }
+    { name: "ESQUELETO", icon: "♟", hp: 25, attack: 8, reward: 12, xp: 12 },
+    { name: "GOLEM OSCURO", icon: "♜", hp: 38, attack: 10, reward: 18, xp: 17 },
+    { name: "ARAÑA SOMBRÍA", icon: "♞", hp: 20, attack: 12, reward: 15, xp: 15 },
+    { name: "GUERRERO CAÍDO", icon: "♛", hp: 32, attack: 11, reward: 20, xp: 20 }
   ];
 
-  const base = enemies[Math.floor(Math.random() * enemies.length)];
-  const hp = base.health + game.floor * 4;
+  const enemy = { ...enemies[Math.floor(Math.random() * enemies.length)] };
+  const scale = 1 + Math.max(0, game.floor - 1) * .13;
 
-  game.enemy = {
-    ...base,
-    health: hp,
-    maxHealth: hp
-  };
+  enemy.hp = Math.round(enemy.hp * scale);
+  enemy.maxHp = enemy.hp;
+  enemy.attack = Math.round(enemy.attack * (1 + Math.max(0, game.floor - 1) * .06));
 
-  document.getElementById("roomType").textContent = "¡COMBATE!";
-  message(`¡${game.enemy.name} apareció! Pulsa ESPACIO o J para atacar.`);
-  log(`Enemigo encontrado: ${game.enemy.name}.`);
+  game.enemy = enemy;
+  message(`¡${enemy.name} te bloquea el camino! Pulsa ESPACIO para atacar.`);
   renderMap();
 }
 
 function attackEnemy() {
-  if (!game.started) return;
+  if (!game.started || game.defeated) return;
 
-  if (!game.enemy) {
-    message("No hay enemigos a los que atacar.");
+  const target = game.boss || game.enemy;
+  if (!target) return message("No hay ningún enemigo delante.");
+
+  let damage = game.attack + game.bonusAttack + Math.floor(Math.random() * 6);
+  game.bonusAttack = 0;
+
+  if (game.boss) {
+    if (game.bossPhase === 2) damage = Math.round(damage * .85);
+    if (game.bossPhase === 3) damage = Math.round(damage * .75);
+  }
+
+  target.hp -= damage;
+  message(`¡Golpeas a ${target.name} y causas ${damage} de daño!`);
+
+  if (game.boss) {
+    updateBossHealth();
+    if (target.hp <= 0) {
+      defeatBoss();
+      return;
+    }
+    updateBossPhase();
+  } else if (target.hp <= 0) {
+    defeatEnemy();
     return;
   }
 
-  const damage = game.attack + (game.bonusAttack || 0) +
-  Math.floor(Math.random() * 6);
-
-game.bonusAttack = 0;
-  game.enemy.health -= damage;
-
-  message(`¡Impacto! Has causado ${damage} puntos de daño.`);
-
-  if (game.enemy.health <= 0) {
-    defeatEnemy();
-  } else {
-    enemyTurn();
-  }
-
-  renderMap();
+  enemyTurn();
   updateStats();
+  renderMap();
 }
 
 function enemyTurn() {
-  if (!game.enemy) return;
+  const target = game.boss || game.enemy;
+  if (!target || game.defeated) return;
 
-  const damage = Math.max(
-    1,
-    game.enemy.attack - game.defense + Math.floor(Math.random() * 4)
-  );
+  let damage = Math.max(1, target.attack - game.defense + Math.floor(Math.random() * 4));
+
+  if (game.boss) {
+    if (game.bossPhase === 2) damage += 3;
+    if (game.bossPhase === 3) damage += 5;
+  }
 
   if (game.shieldNextHit) {
-  game.shieldNextHit = false;
-  message("🛡️ ¡La Guardiana bloqueó el ataque!");
-  log("El escudo absorbió todo el daño.");
-  updateStats();
-  return;
-}
+    game.shieldNextHit = false;
+    message("¡Tu escudo bloqueó el ataque!");
+    return;
+  }
 
-game.health = Math.max(0, game.health - damage);
-
-  message(`${game.enemy.name} respondió. Perdiste ${damage} puntos de vida.`);
-  log(`Recibiste ${damage} de daño.`);
+  game.health -= damage;
+  message(`${target.name} te golpea. Pierdes ${damage} de vida.`);
 
   if (game.health <= 0) {
-    game.started = false;
-    message("HAS CAÍDO EN LA MAZMORRA. Pulsa R para comenzar otra aventura.");
-    log("Tu aventura ha terminado.");
+    game.health = 0;
+    endGame(false);
   }
 }
 
 function defeatEnemy() {
-  const name = game.enemy.name;
-
-  game.coins += game.enemy.reward;
-  game.xp += 20;
-  game.defeated++;
+  const enemy = game.enemy;
   game.enemy = null;
 
-  document.getElementById("roomType").textContent = "EXPLORACIÓN";
-
-  message(`¡${name} derrotado! Has conseguido monedas y experiencia.`);
-  log(`${name} fue derrotado.`);
-  checkLevel();
+  addSpecial(enemy.reward, enemy.xp);
+  message(`¡${enemy.name} derrotado! +${enemy.reward} monedas.`);
+  updateStats();
+  renderMap();
 }
 
 function checkLevel() {
-  if (game.xp >= game.level * 40) {
+  while (game.xp >= game.level * 40) {
     game.xp -= game.level * 40;
     game.level++;
     game.maxHealth += 10;
-    game.health = game.maxHealth;
-    game.attack += 3;
+    game.health = Math.min(game.maxHealth, game.health + 20);
+    game.attack += 2;
     game.defense += 1;
-
-    message(`¡NIVEL ${game.level}! Tus estadísticas han mejorado.`);
-    log(`Subiste al nivel ${game.level}.`);
+    message(`¡SUBISTE AL NIVEL ${game.level}! Tus estadísticas mejoraron.`);
   }
 }
-
-
-const puzzles = [];
-
-const puzzleGenerators = [
-  function () {
-    const n = Math.floor(Math.random() * 15) + 2;
-    const answer = n * n;
-
-    return {
-      name: "EL CÓDIGO DE LAS SOMBRAS",
-      category: "PATRONES",
-      question: `Completa la secuencia: ${n*n}, ${(n+1)**2}, ${(n+2)**2}, ¿qué número sigue?`,
-      answer: String((n+3)**2),
-      hint: "Son números cuadrados perfectos."
-    };
-  },
-
-  function () {
-    const a = Math.floor(Math.random() * 20) + 5;
-    const b = Math.floor(Math.random() * 15) + 3;
-    const answer = a * 2 + b;
-
-    return {
-      name: "LA PUERTA MATEMÁTICA",
-      category: "MATEMÁTICA",
-      question: `Una puerta muestra ${a} y ${b}. Debes calcular: (${a} × 2) + ${b}. ¿Cuál es el resultado?`,
-      answer: String(answer),
-      hint: "Multiplica primero y suma después."
-    };
-  },
-
-  function () {
-    const n = Math.floor(Math.random() * 20) + 5;
-    const answer = n + 7;
-
-    return {
-      name: "EL MENSAJE CIFRADO",
-      category: "CÓDIGOS",
-      question: `El cristal tiene el número ${n}. El pergamino indica que debes sumarle 7. ¿Qué número abre la puerta?`,
-      answer: String(answer),
-      hint: "Suma siete al número del cristal."
-    };
-  },
-
-  function () {
-    const n = Math.floor(Math.random() * 12) + 3;
-    const answer = n * 3;
-
-    return {
-      name: "LA BALANZA ANTIGUA",
-      category: "LÓGICA",
-      question: `Cada cristal pesa ${n} unidades. Si tienes 3 cristales iguales, ¿cuánto pesan juntos?`,
-      answer: String(answer),
-      hint: "Multiplica el peso de un cristal por tres."
-    };
-  },
-
-  function () {
-    const n = Math.floor(Math.random() * 15) + 2;
-    const answer = n * 2 + 1;
-
-    return {
-      name: "EL SUELO DE LOS NÚMEROS",
-      category: "SECUENCIAS",
-      question: `Continúa la secuencia: ${n}, ${n+2}, ${n+4}, ${n+6}, ¿qué sigue?`,
-      answer: String(n + 8),
-      hint: "Todos los números aumentan en la misma cantidad."
-    };
-  },
-
-  function () {
-    const words = [
-      ["ROMA", "AMOR"],
-      ["ATAR", "RATA"],
-      ["SACO", "OCAS"],
-      ["RAMO", "OMAR"]
-    ];
-
-    const chosen = words[Math.floor(Math.random() * words.length)];
-
-    return {
-      name: "EL ESPEJO MISTERIOSO",
-      category: "OBSERVACIÓN",
-      question: `El espejo invierte las letras de la palabra ${chosen[0]}. ¿Qué palabra aparece?`,
-      answer: chosen[1],
-      hint: "Lee la palabra desde la última letra hasta la primera."
-    };
-  }
-  
-  ,
-  function () {
-    const a = Math.floor(Math.random() * 8) + 2;
-    const b = Math.floor(Math.random() * 8) + 2;
-
-    return {
-      name: "LA PUERTA DE LAS ECUACIONES",
-      category: "LÓGICA",
-      question: `Si ${a}x + ${b} = ${a * 5 + b}, ¿cuánto vale x?`,
-      answer: "5",
-      hint: "Resta primero el número que se suma y después divide."
-    };
-  },
-
-  function () {
-    const n = Math.floor(Math.random() * 10) + 2;
-
-    return {
-      name: "EL LABERINTO DE LOS PATRONES",
-      category: "SECUENCIAS",
-      question: `Completa: ${n}, ${n * 2}, ${n * 4}, ${n * 8}, ¿qué sigue?`,
-      answer: String(n * 16),
-      hint: "Cada número es el doble del anterior."
-    };
-  },
-
-  function () {
-    const a = Math.floor(Math.random() * 20) + 10;
-    const b = Math.floor(Math.random() * 10) + 2;
-
-    return {
-      name: "EL COFRE DEL MERCADER",
-      category: "DEDUCCIÓN",
-      question: `Tienes ${a} monedas. Gastas ${b} y después encuentras el doble de lo que gastaste. ¿Cuántas tienes ahora?`,
-      answer: String(a - b + b * 2),
-      hint: "Primero resta lo gastado y luego suma el doble de esa cantidad."
-    };
-  },
-
-  function () {
-    const n = Math.floor(Math.random() * 20) + 10;
-
-    return {
-      name: "EL CÓDIGO DEL TEMPLO",
-      category: "CÓDIGOS",
-      question: `El número secreto es ${n}. El templo lo multiplica por 3 y después resta ${n}. ¿Cuál es el resultado?`,
-      answer: String(n * 2),
-      hint: "Multiplica por tres y resta el número original."
-    };
-  }
-  
-  ,
-  function () {
-    const symbols = ["◆", "●", "▲", "★", "■"];
-    const values = {};
-
-    symbols.forEach(symbol => {
-      values[symbol] = Math.floor(Math.random() * 8) + 2;
-    });
-
-    const selected = symbols.slice(0, 3);
-    const a = selected[0];
-    const b = selected[1];
-    const c = selected[2];
-
-    const answer = values[a] + values[b] * values[c];
-
-    return {
-      name: "EL TEMPLO DE LOS SÍMBOLOS",
-      category: "CÓDIGOS",
-      question:
-        `${a} = ${values[a]}, ${b} = ${values[b]}, ${c} = ${values[c]}. ¿Cuánto vale ${a} + ${b} × ${c}?`,
-      answer: String(answer),
-      hint: "Recuerda respetar el orden de las operaciones: primero multiplicar."
-    };
-  }
-
-  ,
-  function () {
-    const a = Math.floor(Math.random() * 6) + 2;
-    const b = Math.floor(Math.random() * 6) + 2;
-    const c = a + b;
-
-    const answer = `${a}${b}${c}`;
-
-    return {
-      name: "LA CONTRASEÑA DEL ARCHIVISTA",
-      category: "ESCAPE ROOM",
-      question:
-        `Hay tres símbolos en una puerta. Primera cifra: ${a}. Segunda cifra: ${b}. La tercera cifra es la suma de las dos anteriores. ¿Cuál es la contraseña de tres cifras?`,
-      answer,
-      hint: `La última cifra debe ser ${a} + ${b}. Escribe las tres cifras en orden.`
-    };
-  }
-
-  ,
-  function () {
-    const first = Math.floor(Math.random() * 8) + 2;
-    const second = Math.floor(Math.random() * 8) + 2;
-    const third = first + second;
-
-    const stages = [
-      {
-        question: `PRIMER SELLO: La inscripción muestra ${first} cristales y ${second} más. ¿Cuántos hay en total?`,
-        answer: String(third),
-        options: [
-          String(third),
-          String(third + 2),
-          String(third - 1),
-          String(third + 4)
-        ].sort(() => Math.random() - 0.5)
-      },
-      {
-        question: `SEGUNDO SELLO: Multiplica el resultado anterior (${third}) por 2. ¿Cuál es el código final?`,
-        answer: String(third * 2),
-        options: [
-          String(third * 2),
-          String(third + 2),
-          String(third * 3),
-          String(third * 2 + 5)
-        ].sort(() => Math.random() - 0.5)
-      }
-    ];
-
-    return {
-      name: "EL LABORATORIO DE LOS TRES SELLOS",
-      category: "ESCAPE ROOM",
-      question: stages[0].question,
-      options: stages[0].options,
-      answer: stages[stages.length - 1].answer,
-      stages,
-      stageIndex: 0,
-      hint: "Resuelve cada etapa en orden. La respuesta anterior te ayudará."
-    };
-  }
-
-];
-
 
 function generatePuzzle() {
-  const generator =
-    puzzleGenerators[
-      Math.floor(Math.random() * puzzleGenerators.length)
-    ];
+  const puzzles = [
+    { q: "¿Qué tiene llaves pero no abre puertas?", a: ["Un piano", "Un cofre", "Una espada"], correct: 0 },
+    { q: "Cuanto más quitas, más grande se vuelve. ¿Qué es?", a: ["Una sombra", "Un agujero", "Una montaña"], correct: 1 },
+    { q: "¿Qué siempre está delante de ti, pero no puedes verlo?", a: ["El futuro", "El pasado", "La noche"], correct: 0 },
+    { q: "¿Qué se rompe sin tocarlo?", a: ["Una piedra", "Una promesa", "Una llave"], correct: 1 },
+    { q: "¿Qué tiene ciudades, pero no casas?", a: ["Un mapa", "Un espejo", "Un libro"], correct: 0 }
+  ];
 
-  const puzzle = generator();
-  if (puzzle.stages) {
-  puzzle.options = puzzle.stages[0].options;
-  puzzle.question = puzzle.stages[0].question;
-  return puzzle;
-}
-  const floorDifficulty = Math.min(game.floor || 1, 10);
+  currentPuzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+  $("puzzleText").textContent = currentPuzzle.q;
+  $("puzzleOptions").innerHTML = "";
 
-puzzle.difficulty = floorDifficulty;
-
-puzzle.category = puzzle.category || "MISTERIO";
-  const correct = String(puzzle.answer);
-  const wrongAnswers = new Set();
-
-  if (!Number.isNaN(Number(correct)) && correct.trim() !== "") {
-    while (wrongAnswers.size < 3) {
-      const variation = Math.floor(Math.random() * 9) + 1;
-      const wrong = Math.random() < 0.5
-        ? Number(correct) + variation
-        : Math.max(0, Number(correct) - variation);
-
-      if (String(wrong) !== correct) {
-        wrongAnswers.add(String(wrong));
-      }
-    }
-  } else {
-    const alternatives = [
-      "ROMA", "MORA", "ARMO", "RATO",
-      "CASA", "SALA", "RAMA", "LAGO"
-    ].filter(word => word !== correct);
-
-    while (wrongAnswers.size < 3) {
-      const index = Math.floor(Math.random() * alternatives.length);
-      wrongAnswers.add(alternatives[index]);
-    }
-  }
-
-  puzzle.options = [
-    correct,
-    ...wrongAnswers
-  ].sort(() => Math.random() - 0.5);
-
-  return puzzle;
-}
-
-function showPuzzle() {
-  const puzzle = generatePuzzle();
-
-  game.puzzle = puzzle;
-
-  document.getElementById("puzzleText").textContent =
-  `PISO ${game.floor || 1} · ${puzzle.category} · DIFICULTAD ${puzzle.difficulty}/10\n${puzzle.name}: ${puzzle.question}`;
-
-  const options = document.getElementById("puzzleOptions");
-  options.innerHTML = "";
-
-  puzzle.options.forEach(option => {
+  currentPuzzle.a.forEach((answer, index) => {
     const button = document.createElement("button");
-    button.textContent = option;
-    button.addEventListener("click", () => solvePuzzle(option));
-    options.appendChild(button);
+    button.textContent = answer;
+    button.addEventListener("click", () => solvePuzzle(index));
+    $("puzzleOptions").appendChild(button);
   });
 
-  const hintButton = document.createElement("button");
-  hintButton.textContent = "VER PISTA";
-  hintButton.className = "hint-button";
-  hintButton.addEventListener("click", () => {
-    message("PISTA: " + puzzle.hint);
-  });
-  options.appendChild(hintButton);
-
-  document.getElementById("roomType").textContent = "ACERTIJO";
-  message("¡Una prueba bloquea el camino! Piensa antes de responder.");
+  message("Has encontrado un acertijo. Resuélvelo para obtener una recompensa.");
 }
 
 function solvePuzzle(answer) {
-  if (!game.puzzle) return;
-if (game.puzzle.stages && game.puzzle.stageIndex !== undefined) {
-  const stage = game.puzzle.stages[game.puzzle.stageIndex];
+  if (!currentPuzzle) return;
 
-  if (answer !== stage.answer) {
-    game.energy = Math.max(0, game.energy - 10);
-    message("Respuesta incorrecta. Inténtalo de nuevo.");
-    updateStats();
-    return;
-  }
-
-  game.puzzle.stageIndex++;
-
-  if (game.puzzle.stageIndex < game.puzzle.stages.length) {
-    const nextStage = game.puzzle.stages[game.puzzle.stageIndex];
-
-    document.getElementById("puzzleText").textContent =
-      `${game.puzzle.name} · ETAPA ${game.puzzle.stageIndex + 1}: ${nextStage.question}`;
-
-    const options = document.getElementById("puzzleOptions");
-    options.innerHTML = "";
-
-    nextStage.options.forEach(option => {
-      const button = document.createElement("button");
-      button.textContent = option;
-      button.addEventListener("click", () => solvePuzzle(option));
-      options.appendChild(button);
-    });
-
-    message("¡Correcto! Has desbloqueado la siguiente etapa.");
-    return;
-  }
-
-  answer = game.puzzle.answer;
-}
-  if (answer === game.puzzle.answer) {
-    game.coins += 25;
-    game.xp += 20;
-    game.solved++;
-    game.puzzle = null;
-
-    game.map[game.y][game.x].type = "floor";
-
-    document.getElementById("puzzleText").textContent =
-      "¡Prueba superada! Has abierto el mecanismo.";
-
-    document.getElementById("puzzleOptions").innerHTML = "";
-    document.getElementById("roomType").textContent = "EXPLORACIÓN";
-
-    message("¡Correcto! Ganaste 25 monedas y 20 de experiencia.");
-    log("Acertijo resuelto.");
-    checkLevel();
-    renderMap();
-    updateStats();
+  if (answer === currentPuzzle.correct) {
+    addSpecial(20, 25);
+    message("¡Respuesta correcta! El acertijo te recompensa.");
   } else {
-    game.energy = Math.max(0, game.energy - 10);
-    message("No es correcto. Observa las pistas e inténtalo otra vez.");
-    log("Respuesta incorrecta. Perdiste 10 puntos de energía.");
-    updateStats();
+    game.health -= 8;
+    message("Respuesta incorrecta. El mecanismo te causa 8 de daño.");
+    if (game.health <= 0) {
+      endGame(false);
+      return;
+    }
+  }
+
+  currentPuzzle = null;
+  $("puzzleText").textContent = "Acertijo resuelto. Sigue explorando.";
+  $("puzzleOptions").innerHTML = "";
+  updateStats();
+}
+
+function beginBoss() {
+  const zoneIndex = Math.min(5, Math.floor((game.floor - 1) / 5));
+  const zone = ZONES[zoneIndex];
+
+  game.boss = {
+    name: zone.boss,
+    icon: zone.sprite,
+    hp: 100 + game.floor * 12,
+    maxHp: 100 + game.floor * 12,
+    attack: 13 + Math.floor(game.floor * .8),
+    phase: 1
+  };
+
+  game.bossPhase = 1;
+
+  $("bossName").textContent = zone.boss;
+  $("bossSprite").textContent = zone.sprite;
+  $("bossDescription").textContent = zone.desc;
+  $("bossHealthText").textContent = `${game.boss.hp} / ${game.boss.maxHp}`;
+  $("bossHealthBar").style.width = "100%";
+  $("bossOverlay").classList.add("show");
+
+  pendingBoss = true;
+  message(`¡Un jefe protege el piso ${game.floor}!`);
+}
+
+function updateBossHealth() {
+  if (!game.boss) return;
+  const percent = Math.max(0, game.boss.hp / game.boss.maxHp * 100);
+  $("bossHealthBar").style.width = percent + "%";
+  $("bossHealthText").textContent = `${Math.max(0, game.boss.hp)} / ${game.boss.maxHp}`;
+}
+
+function updateBossPhase() {
+  if (!game.boss) return;
+
+  const percent = game.boss.hp / game.boss.maxHp;
+
+  if (percent <= .3 && game.bossPhase < 3) {
+    game.bossPhase = 3;
+    game.boss.attack += 5;
+    message("¡FASE FINAL! El jefe desata todo su poder.");
+  } else if (percent <= .6 && game.bossPhase < 2) {
+    game.bossPhase = 2;
+    game.boss.attack += 3;
+    message("¡El jefe entra en su segunda fase!");
   }
 }
 
-function nextFloor() {
-  if (game.keys <= 0) {
-    message("La puerta está cerrada. Necesitas encontrar una llave.");
+function defeatBoss() {
+  const defeatedFloor = game.floor;
+  const reward = 80 + game.floor * 4;
+
+  game.boss = null;
+  game.bossDefeated.push(defeatedFloor);
+  $("bossOverlay").classList.remove("show");
+
+  addSpecial(reward, 100);
+  game.keys = Math.max(game.keys, 1);
+
+  message(`¡JEFE DERROTADO! Has ganado ${reward} monedas y una llave.`);
+  game.health = Math.min(game.maxHealth, game.health + 25);
+  game.energy = game.maxEnergy;
+  updateStats();
+  renderMap();
+
+  if (game.floor === 30) {
+    setTimeout(() => {
+      if (game.defeated) return;
+      const continueInfinite = confirm(
+        "¡Has derrotado al jefe final!\n\nHas desbloqueado el MODO INFINITO.\n\n¿Quieres continuar explorando?"
+      );
+
+      if (continueInfinite) {
+        game.infinite = true;
+        nextFloor(true);
+      } else {
+        endGame(true);
+      }
+    }, 250);
+  } else {
+    nextFloor(true);
+  }
+}
+
+function nextFloor(bossReward = false) {
+  if (game.defeated) return;
+
+  if (!bossReward && game.floor % 5 === 0 && game.floor <= 30) {
+    message("Derrota al jefe para avanzar.");
     return;
   }
 
-  game.keys--;
+  if (!bossReward && game.keys <= 0) {
+    message("Necesitas una llave para abrir las escaleras.");
+    return;
+  }
+
+  if (!bossReward) game.keys--;
+
   game.floor++;
   game.health = Math.min(game.maxHealth, game.health + 15);
   game.energy = game.maxEnergy;
   game.enemy = null;
-  game.puzzle = null;
+  game.boss = null;
+  game.bonusAttack = 0;
+  currentPuzzle = null;
 
-  game.roomName = `MAZMORRA - PISO ${game.floor}`;
+  if (game.floor > 30) game.infinite = true;
 
-  document.getElementById("roomType").textContent = "EXPLORACIÓN";
-  document.getElementById("puzzleText").textContent =
-    "Todavía no has encontrado ningún acertijo.";
-  document.getElementById("puzzleOptions").innerHTML = "";
+  game.roomName = game.floor > 30
+    ? "MAZMORRA INFINITA"
+    : ZONES[Math.min(5, Math.floor((game.floor - 1) / 5))].name;
 
   createMap();
-
-  message(`¡Piso ${game.floor}! La mazmorra es cada vez más peligrosa.`);
-  log(`Descendiste al piso ${game.floor}.`);
   updateStats();
+  message(game.floor > 30
+    ? `Piso infinito ${game.floor}. La mazmorra no tiene final...`
+    : `Has descendido al piso ${game.floor}.`);
 }
 
 function usePotion() {
-  if (game.potions <= 0) {
-    message("No tienes pociones.");
-    return;
-  }
+  if (!game.started || game.defeated) return;
+  if (game.potions <= 0) return message("No tienes pociones.");
 
-  if (game.health === game.maxHealth) {
-    message("Tu vida ya está completa.");
-    return;
-  }
+  if (game.health >= game.maxHealth) return message("Tu vida ya está completa.");
 
   game.potions--;
   game.health = Math.min(game.maxHealth, game.health + 35);
-
-  message("Poción utilizada. Recuperaste hasta 35 puntos de vida.");
-  log("Usaste una poción.");
-  renderInventory();
+  message("Has recuperado hasta 35 puntos de vida.");
   updateStats();
-}
+  renderInventory();
 
-function showClues() {
-  if (game.clues.length === 0) {
-    message("Todavía no has encontrado pistas.");
-    return;
-  }
-
-  message("PISTA: " + game.clues[game.clues.length - 1]);
+  if (game.enemy || game.boss) enemyTurn();
 }
 
 function renderInventory() {
-  inventoryElement.innerHTML = "";
+  const inventory = $("inventory");
+  inventory.innerHTML = "";
 
-  const items = [
-    { icon: "🧪", name: "Poción", count: game.potions, action: usePotion },
-    { icon: "🗝️", name: "Llave", count: game.keys, action: () => message("Las llaves sirven para abrir las puertas de salida.") },
-    { icon: "📜", name: "Pistas", count: game.clues.length, action: showClues },
-    { icon: "🪙", name: "Monedas", count: game.coins, action: () => message(`Tienes ${game.coins} monedas.`) },
-    { icon: "⚔️", name: "Ataque", count: game.attack, action: () => message(`Tu ataque actual es ${game.attack}.`) },
-    { icon: "🛡️", name: "Defensa", count: game.defense, action: () => message(`Tu defensa actual es ${game.defense}.`) }
+  const slots = [
+    { icon: "🧪", name: "Pociones", count: game.potions },
+    { icon: "⚿", name: "Llaves", count: game.keys },
+    { icon: "✦", name: "Pistas", count: game.clues.length },
+    { icon: "◆", name: "Tesoros", count: game.treasuresFound },
+    { icon: "⚔", name: "Ataque", count: game.attack },
+    { icon: "♜", name: "Defensa", count: game.defense }
   ];
 
-  items.forEach(item => {
-    const button = document.createElement("button");
-    button.className = "inventory-slot";
-    button.type = "button";
-    button.innerHTML = `
-      <span class="inventory-icon">${item.icon}</span>
-      <span class="inventory-count">${item.count}</span>
-      <small>${item.name}</small>
-    `;
-    button.title = `${item.name}: ${item.count}`;
-    button.addEventListener("click", item.action);
-    inventoryElement.appendChild(button);
+  slots.forEach(item => {
+    const slot = document.createElement("div");
+    slot.className = "inventory-slot";
+    slot.innerHTML = `${item.icon}<small>${item.count}</small>`;
+    slot.title = item.name;
+    inventory.appendChild(slot);
   });
 }
 
 function inspect() {
-  if (!game.started) return;
+  if (!game.started) return message("Primero debes entrar en la mazmorra.");
 
-  const cell = game.map[game.y][game.x];
+  if (game.enemy) return message(`${game.enemy.name}: ${game.enemy.hp} puntos de vida.`);
+  if (game.boss) return message(`${game.boss.name}: ${game.boss.hp} puntos de vida.`);
 
-  const descriptions = {
-    floor: "El suelo está cubierto de polvo y marcas antiguas.",
-    enemy: "Un enemigo peligroso está aquí.",
-    treasure: "Un cofre antiguo. ¡Podría contener monedas!",
-    potion: "Una poción abandonada.",
-    key: "Una llave antigua. Podría abrir una puerta.",
-    puzzle: "Un mecanismo con símbolos extraños.",
-    clue: "Hay una nota escondida entre las piedras.",
-    exit: "Una puerta antigua. Parece necesitar una llave."
-  };
+  const nearby = [];
+  for (let y = game.y - 1; y <= game.y + 1; y++) {
+    for (let x = game.x - 1; x <= game.x + 1; x++) {
+      if (game.map[y]?.[x]) {
+        const type = game.map[y][x].type;
+        if (type !== "floor" && type !== "wall") nearby.push(type);
+      }
+    }
+  }
 
-  message(descriptions[cell.type] || "No descubres nada especial.");
+  message(nearby.length
+    ? `Observas algo cerca: ${nearby.join(", ")}.`
+    : "No observas nada especial cerca.");
 }
 
 function interact() {
   if (!game.started) return;
 
-  if (game.puzzle) {
-    message("Resuelve el acertijo antes de continuar.");
-    return;
-  }
-
-  if (game.enemy) {
-    message("¡Estás en combate! Pulsa ESPACIO o J para atacar.");
-    return;
-  }
-
   const cell = game.map[game.y][game.x];
 
   if (cell.type === "exit") {
     nextFloor();
-  } else if (cell.type === "clue") {
-    findClue(cell);
-    renderMap();
+  } else if (cell.type === "secret") {
+    exploreCell(cell);
   } else {
-    inspect();
+    message("No hay nada con lo que interactuar aquí.");
   }
+}
+
+function endGame(victory) {
+  game.defeated = true;
+  $("endTitle").textContent = victory ? "HAS CONQUISTADO LA MAZMORRA" : "LA AVENTURA TERMINÓ";
+  $("endText").textContent = victory
+    ? `Has llegado hasta el piso ${game.floor}. ¡El modo infinito queda a tu alcance!`
+    : `Has caído en el piso ${game.floor}. Alcanzaste el nivel ${game.level}. Tu siguiente aventura comienza desde cero.`;
+
+  $("endOverlay").classList.add("show");
+  saveData();
 }
 
 function restartGame() {
+  $("endOverlay").classList.remove("show");
+  $("bossOverlay").classList.remove("show");
+
   resetGame();
-  logElement.innerHTML = "<p>Una nueva aventura comienza...</p>";
-  document.getElementById("puzzleText").textContent =
-    "Todavía no has encontrado ningún acertijo.";
-  document.getElementById("puzzleOptions").innerHTML = "";
-
-  mapElement.innerHTML = `
-    <div class="map-placeholder">
-      <div class="map-symbol">🏰</div>
-      <h2>THE LAST ROOM</h2>
-      <p>Los secretos aguardan bajo la oscuridad...</p>
-      <button id="startGame">ENTRAR A LA MAZMORRA</button>
-    </div>
-  `;
-
-  document.getElementById("startGame").addEventListener("click", startGame);
-  message("Encuentra la salida. Pero no confíes en todo lo que ves.");
-  document.getElementById("roomType").textContent = "EXPLORACIÓN";
+  message("Una nueva aventura comienza...");
 }
 
-document.getElementById("startGame").addEventListener("click", startGame);
+function showClues() {
+  if (!game.clues.length) return message("Todavía no tienes pistas.");
+  message(game.clues.join(" | "));
+}
 
-document.getElementById("attackButton").addEventListener("click", attackEnemy);
-document.getElementById("useItemButton").addEventListener("click", usePotion);
-document.getElementById("inspectButton").addEventListener("click", inspect);
+/* ==========================================
+   CONTROLES
+========================================== */
+
+$("openCharacterShop").addEventListener("click", () => {
+  $("characterShop").classList.add("show");
+  $("characterShop").setAttribute("aria-hidden", "false");
+  renderCharacterShop();
+});
+
+$("closeCharacterShop").addEventListener("click", () => {
+  $("characterShop").classList.remove("show");
+  $("characterShop").setAttribute("aria-hidden", "true");
+});
+
+$("bossEnter").addEventListener("click", () => {
+  $("bossOverlay").classList.remove("show");
+  pendingBoss = false;
+  message("¡Comienza la batalla contra el jefe!");
+});
+
+$("attackButton").addEventListener("click", attackEnemy);
+$("useItemButton").addEventListener("click", usePotion);
+$("skillButton").addEventListener("click", useCharacterSkill);
+$("inspectButton").addEventListener("click", inspect);
+$("interactButton").addEventListener("click", interact);
+$("restartButton").addEventListener("click", restartGame);
+
+document.querySelectorAll("[data-move]").forEach(button => {
+  button.addEventListener("click", () => {
+    const [dx, dy] = button.dataset.move.split(",").map(Number);
+    move(dx, dy);
+  });
+});
 
 document.addEventListener("keydown", event => {
-  if (
-    event.target.tagName === "INPUT" ||
-    event.target.tagName === "TEXTAREA"
-  ) return;
-
   const key = event.key.toLowerCase();
 
-  const directions = {
-    arrowup: [0, -1],
-    w: [0, -1],
-    arrowdown: [0, 1],
-    s: [0, 1],
-    arrowleft: [-1, 0],
-    a: [-1, 0],
-    arrowright: [1, 0],
-    d: [1, 0]
-  };
-
-  if (directions[key]) {
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
     event.preventDefault();
-    move(...directions[key]);
   }
 
-  if (key === " " || key === "j") {
-    event.preventDefault();
-    attackEnemy();
-  }
+  if (key === "arrowup" || key === "w") move(0, -1);
+  if (key === "arrowdown" || key === "s") move(0, 1);
+  if (key === "arrowleft" || key === "a") move(-1, 0);
+  if (key === "arrowright" || key === "d") move(1, 0);
 
-  if (key === "e") interact();
-
+  if (key === " " || key === "j") attackEnemy();
+  if (key === "e") inspect();
+  if (key === "q") useCharacterSkill();
   if (key === "1") usePotion();
-  if (key === "q") {
-  event.preventDefault();
-  useCharacterSkill();
-}
-
-  if (key === "i") {
-    document.querySelector(".inventory-panel")
-      ?.classList.toggle("inventory-open");
-    message("Inventario: selecciona un objeto para utilizarlo.");
-  }
-
-  if (key === "r" && !game.started) {
-    restartGame();
+  if (key === "i") $("inventory").classList.toggle("inventory-open");
+  if (key === "escape") {
+    $("characterShop").classList.remove("show");
+    $("bossOverlay").classList.remove("show");
   }
 });
 
